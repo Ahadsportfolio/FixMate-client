@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react";
+import { FaGoogle } from "react-icons/fa6";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -32,10 +33,11 @@ const signInSchema = z.object({
 
 type SignInValues = z.infer<typeof signInSchema>;
 
-export function SignInForm() {
+export function SignInForm({ googleEnabled = false }: { googleEnabled?: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   const {
     register,
@@ -88,6 +90,31 @@ export function SignInForm() {
       router.refresh();
     } catch {
       toast.error("Unable to sign in right now. Please try again.");
+    }
+  }
+
+  async function handleGoogleSignIn() {
+    if (googleLoading) return;
+    setGoogleLoading(true);
+    try {
+      const callbackUrl = searchParams.get("callbackUrl");
+      const safeTarget =
+        isSafeCallbackUrl(callbackUrl) &&
+        !callbackUrl.startsWith("/sign-in") &&
+        !callbackUrl.startsWith("/sign-up")
+          ? callbackUrl
+          : "/dashboard";
+      const res = await signIn.social({
+        provider: "google",
+        callbackURL: safeTarget,
+      });
+      if (res?.error) {
+        toast.error(res.error.message || "Google sign-in failed");
+        setGoogleLoading(false);
+      }
+    } catch {
+      toast.error("Unable to start Google sign-in right now.");
+      setGoogleLoading(false);
     }
   }
 
@@ -164,7 +191,7 @@ export function SignInForm() {
 
           <Button
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || googleLoading}
             className="w-full"
             size="lg"
           >
@@ -177,6 +204,39 @@ export function SignInForm() {
               "Sign In"
             )}
           </Button>
+
+          {googleEnabled && (
+            <>
+              <div className="relative flex items-center py-1">
+                <div className="flex-grow border-t border-border" />
+                <span className="mx-3 shrink text-xs font-medium uppercase text-muted-foreground">
+                  or
+                </span>
+                <div className="flex-grow border-t border-border" />
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={handleGoogleSignIn}
+                disabled={isSubmitting || googleLoading}
+                className="w-full"
+              >
+                {googleLoading ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Connecting to Google...
+                  </>
+                ) : (
+                  <>
+                    <FaGoogle className="size-4 text-primary" />
+                    Continue with Google
+                  </>
+                )}
+              </Button>
+            </>
+          )}
 
           <p className="text-center text-sm text-muted-foreground">
             Don&apos;t have an account?{" "}

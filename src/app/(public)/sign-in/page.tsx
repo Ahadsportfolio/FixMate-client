@@ -22,12 +22,17 @@ function SignInFallback() {
 }
 
 export default function SignInPage() {
+  const googleEnabled = Boolean(
+    process.env.GOOGLE_CLIENT_ID?.trim() &&
+      process.env.GOOGLE_CLIENT_SECRET?.trim()
+  );
+
   return (
     <section className="fixmate-container flex items-center justify-center py-12 sm:py-16">
       <ServerRedirectIfAuthenticated />
       <RedirectIfAuthenticated />
       <Suspense fallback={<SignInFallback />}>
-        <SignInForm />
+        <SignInForm googleEnabled={googleEnabled} />
       </Suspense>
     </section>
   );

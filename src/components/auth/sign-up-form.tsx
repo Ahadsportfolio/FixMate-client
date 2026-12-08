@@ -13,6 +13,7 @@ import {
   UserCheck,
   Wrench,
 } from "lucide-react";
+import { FaGoogle } from "react-icons/fa6";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -27,7 +28,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { clearExpressToken } from "@/lib/api";
-import { signUp } from "@/lib/auth-client";
+import { signIn, signUp } from "@/lib/auth-client";
 import { getDashboardPathForRole } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
@@ -48,9 +49,10 @@ const signUpSchema = z.object({
 
 type SignUpValues = z.infer<typeof signUpSchema>;
 
-export function SignUpForm() {
+export function SignUpForm({ googleEnabled = false }: { googleEnabled?: boolean }) {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   const {
     register,
@@ -99,6 +101,24 @@ export function SignUpForm() {
       router.refresh();
     } catch {
       toast.error("Something went wrong during sign up. Please try again.");
+    }
+  }
+
+  async function handleGoogleSignUp() {
+    if (googleLoading) return;
+    setGoogleLoading(true);
+    try {
+      const res = await signIn.social({
+        provider: "google",
+        callbackURL: "/dashboard",
+      });
+      if (res?.error) {
+        toast.error(res.error.message || "Google sign-up failed");
+        setGoogleLoading(false);
+      }
+    } catch {
+      toast.error("Unable to continue with Google right now.");
+      setGoogleLoading(false);
     }
   }
 
@@ -278,7 +298,7 @@ export function SignUpForm() {
 
           <Button
             type="submit"
-            disabled={!isValid || isSubmitting}
+            disabled={!isValid || isSubmitting || googleLoading}
             className="w-full"
             size="lg"
           >
@@ -291,6 +311,39 @@ export function SignUpForm() {
               `Sign Up as ${selectedRole === "technician" ? "Technician" : "Customer"}`
             )}
           </Button>
+
+          {googleEnabled && (
+            <>
+              <div className="relative flex items-center py-1">
+                <div className="flex-grow border-t border-border" />
+                <span className="mx-3 shrink text-xs font-medium uppercase text-muted-foreground">
+                  or
+                </span>
+                <div className="flex-grow border-t border-border" />
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={handleGoogleSignUp}
+                disabled={isSubmitting || googleLoading}
+                className="w-full"
+              >
+                {googleLoading ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Connecting to Google...
+                  </>
+                ) : (
+                  <>
+                    <FaGoogle className="size-4 text-primary" />
+                    Continue with Google (Customer)
+                  </>
+                )}
+              </Button>
+            </>
+          )}
 
           <p className="text-center text-sm text-muted-foreground">
             Already have an account?{" "}
