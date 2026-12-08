@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { RedirectIfAuthenticated } from "@/components/auth/redirect-if-authenticated";
+import { ServerRedirectIfAuthenticated } from "@/components/auth/role-guard";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
@@ -22,6 +24,8 @@ function SignInFallback() {
 export default function SignInPage() {
   return (
     <section className="fixmate-container flex items-center justify-center py-12 sm:py-16">
+      <ServerRedirectIfAuthenticated />
+      <RedirectIfAuthenticated />
       <Suspense fallback={<SignInFallback />}>
         <SignInForm />
       </Suspense>
