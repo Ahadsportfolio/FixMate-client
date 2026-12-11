@@ -9,6 +9,9 @@ export type UserRole = "customer" | "technician" | "admin";
 function getTrustedOrigins(): string[] {
   const candidates = [
     "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://[::1]:3000",
+    "https://fixmate-client-25skdcnrp-organicseller655-6391s-projects.vercel.app",
     process.env.BETTER_AUTH_URL,
     process.env.NEXT_PUBLIC_APP_URL,
     ...(process.env.TRUSTED_ORIGINS?.split(",") ?? []),
@@ -27,6 +30,7 @@ function getAuthBaseURL(): string {
   const configuredURL =
     process.env.BETTER_AUTH_URL?.trim() ||
     process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+    "https://fixmate-client-25skdcnrp-organicseller655-6391s-projects.vercel.app" ||
     "http://localhost:3000";
 
   return configuredURL.replace(/\/+$/, "");
