@@ -16,6 +16,7 @@ export interface Service {
   serviceMode: string;
   serviceArea: string;
   technicianName: string;
+  technicianEmail: string;
   technician?: {
     name: string;
     image: string | null;
