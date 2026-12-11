@@ -30,6 +30,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { PageHeader, StatsCard } from "@/components/shared/dashboard-primitives";
+import { OverviewSkeleton } from "@/components/shared/data-table";
+import {
+  formatBookingStatus,
+  PaymentBadge,
+  StatusBadge,
+} from "@/components/shared/status-badges";
 import { apiFetch } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
@@ -93,22 +100,6 @@ const STATUS_COLORS: Record<string, string> = {
   cancelled: "#64748b",
 };
 
-const STATUS_BADGES: Record<string, string> = {
-  requested: "bg-blue-100 text-blue-800",
-  accepted: "bg-indigo-100 text-indigo-800",
-  "in-progress": "bg-amber-100 text-amber-800",
-  completed: "bg-green-100 text-green-800",
-  rejected: "bg-red-100 text-red-800",
-  cancelled: "bg-slate-100 text-slate-700",
-};
-
-function getStatusLabel(status: string) {
-  return status
-    .split("-")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-}
-
 function formatDate(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Date not set";
@@ -117,56 +108,6 @@ function formatDate(value: string) {
     day: "numeric",
     year: "numeric",
   }).format(date);
-}
-
-function getStatusBadgeClass(status: string) {
-  return STATUS_BADGES[status] ?? "bg-slate-100 text-slate-700";
-}
-
-function StatCard({
-  label,
-  value,
-  detail,
-  icon: Icon,
-  accentClass,
-}: {
-  label: string;
-  value: number;
-  detail: string;
-  icon: typeof ClipboardList;
-  accentClass: string;
-}) {
-  return (
-    <Card>
-      <CardContent className="flex items-start justify-between gap-4 p-5 sm:p-6">
-        <div>
-          <p className="text-sm font-medium text-muted-foreground">{label}</p>
-          <p className="mt-2 font-heading text-3xl font-bold">{value}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
-        </div>
-        <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-[10px]", accentClass)}>
-          <Icon aria-hidden="true" className="size-5" />
-        </span>
-      </CardContent>
-    </Card>
-  );
-}
-
-function DashboardSkeleton() {
-  return (
-    <div className="space-y-6" aria-label="Loading customer dashboard">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {Array.from({ length: 3 }, (_, index) => (
-          <div key={index} className="h-32 animate-pulse rounded-[12px] bg-muted" />
-        ))}
-      </div>
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className="h-80 animate-pulse rounded-[12px] bg-muted" />
-        <div className="h-80 animate-pulse rounded-[12px] bg-muted" />
-      </div>
-      <div className="h-64 animate-pulse rounded-[12px] bg-muted" />
-    </div>
-  );
 }
 
 export function CustomerDashboard() {
@@ -213,27 +154,20 @@ export function CustomerDashboard() {
 
   return (
     <main className="fixmate-container space-y-7 py-8 sm:py-10">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">
-            Customer overview
-          </p>
-          <h1 className="mt-2 font-heading text-3xl font-bold sm:text-4xl">
-            Welcome, {userName}
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Follow your repair requests, see job progress, and keep track of your
-            completed work.
-          </p>
-        </div>
-        <Link href="/services" className={buttonVariants()}>
-          Browse services
-          <ArrowRight aria-hidden="true" className="size-4" />
-        </Link>
-      </header>
+      <PageHeader
+        eyebrow="Customer overview"
+        title={`Welcome, ${userName}`}
+        description="Follow your repair requests, see job progress, and keep track of your completed work."
+        action={
+          <Link href="/services" className={buttonVariants()}>
+            Browse services
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
+        }
+      />
 
       {state.loading ? (
-        <DashboardSkeleton />
+        <OverviewSkeleton />
       ) : state.error ? (
         <Card>
           <CardContent className="flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
@@ -291,7 +225,7 @@ function DashboardContent({ data }: { data: CustomerDashboardData }) {
         className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
       >
         {stats.map((stat) => (
-          <StatCard key={stat.label} {...stat} />
+          <StatsCard key={stat.label} {...stat} />
         ))}
       </section>
 
@@ -327,7 +261,7 @@ function DashboardContent({ data }: { data: CustomerDashboardData }) {
                     </Pie>
                     <Tooltip
                       formatter={(value) => [`${value} requests`, "Count"]}
-                      labelFormatter={(value) => getStatusLabel(String(value))}
+                      labelFormatter={(value) => formatBookingStatus(String(value))}
                     />
                   </PieChart>
                 </ResponsiveContainer>
@@ -348,7 +282,7 @@ function DashboardContent({ data }: { data: CustomerDashboardData }) {
                           STATUS_COLORS[entry.status] ?? "#64748b",
                       }}
                     />
-                    {getStatusLabel(entry.status)} ({entry.count})
+                    {formatBookingStatus(entry.status)} ({entry.count})
                   </span>
                 ))}
               </div>
@@ -474,24 +408,8 @@ function DashboardContent({ data }: { data: CustomerDashboardData }) {
                   <div className="flex items-center justify-between gap-3 sm:justify-end">
                     <div>
                       <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
-                      <span
-                        className={cn(
-                          "inline-flex rounded-full px-2.5 py-1 text-xs font-semibold",
-                          getStatusBadgeClass(booking.status)
-                        )}
-                      >
-                        {getStatusLabel(booking.status)}
-                      </span>
-                        <span
-                          className={cn(
-                            "inline-flex rounded-full px-2.5 py-1 text-xs font-semibold",
-                            booking.paymentStatus === "paid"
-                              ? "bg-green-100 text-green-800"
-                              : "bg-amber-100 text-amber-800"
-                          )}
-                        >
-                          {booking.paymentStatus === "paid" ? "Paid" : "Unpaid"}
-                        </span>
+                        <StatusBadge status={booking.status} />
+                        <PaymentBadge status={booking.paymentStatus} />
                       </div>
                       <p className="mt-1 text-left text-sm font-semibold sm:text-right">
                         {CURRENCY.format(

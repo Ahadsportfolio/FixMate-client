@@ -135,17 +135,17 @@ export function ServiceRequestForm({
           Request sent
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          The technician can now review your repair request. You can continue
-          browsing other services.
+          The technician can now review your repair request. Track its progress
+          from your bookings page.
         </p>
         <Link
-          href="/services"
+          href="/dashboard/customer/bookings"
           className={cn(
-            buttonVariants({ variant: "outline", size: "sm" }),
+            buttonVariants({ variant: "default", size: "sm" }),
             "mt-4"
           )}
         >
-          Browse services
+          View My Bookings
         </Link>
       </div>
     );

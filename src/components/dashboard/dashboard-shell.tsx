@@ -90,6 +90,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const { data: session, isPending } = useSession();
   const [sidebarPath, setSidebarPath] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
+  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
 
   if (isPending || !session?.user) {
     return <DashboardLoading />;
@@ -170,9 +171,19 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             aria-label="Update profile"
             className="flex items-center gap-2 rounded-[10px] border border-border bg-card p-1.5 pr-2.5 transition-colors hover:bg-muted/70"
           >
-            <span className="flex size-8 items-center justify-center rounded-full bg-primary/10 font-heading text-xs font-bold text-primary">
-              {getInitials(user.name, user.email)}
-            </span>
+            {user.image && failedImageUrl !== user.image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={user.image}
+                alt={user.name || "Account avatar"}
+                onError={() => setFailedImageUrl(user.image ?? null)}
+                className="size-8 shrink-0 rounded-full border border-border object-cover"
+              />
+            ) : (
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 font-heading text-xs font-bold text-primary">
+                {getInitials(user.name, user.email)}
+              </span>
+            )}
             <span className="hidden max-w-36 sm:block">
               <span className="block truncate text-xs font-semibold text-foreground">
                 {user.name || "Account"}
