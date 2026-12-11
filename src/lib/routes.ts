@@ -8,6 +8,9 @@ export const SERVICE_CATEGORIES = [
   "TV",
   "Washing Machine",
   "Electrical",
+  "Plumbing",
+  "Furniture",
+  "Cleaning",
 ] as const;
 
 export type ServiceCategory = (typeof SERVICE_CATEGORIES)[number];
