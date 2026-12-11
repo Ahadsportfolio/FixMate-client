@@ -23,6 +23,15 @@ function getTrustedOrigins(): string[] {
   );
 }
 
+function getAuthBaseURL(): string {
+  const configuredURL =
+    process.env.BETTER_AUTH_URL?.trim() ||
+    process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+    "http://localhost:3000";
+
+  return configuredURL.replace(/\/+$/, "");
+}
+
 function createAuth() {
   const client = getMongoClient();
   const db = getMongoDb();
@@ -31,7 +40,7 @@ function createAuth() {
   const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
 
   return betterAuth({
-    baseURL: process.env.BETTER_AUTH_URL?.trim() || "http://localhost:3000",
+    baseURL: getAuthBaseURL(),
     secret: process.env.BETTER_AUTH_SECRET?.trim(),
     database: mongodbAdapter(db, { client }),
     trustedOrigins: getTrustedOrigins(),
