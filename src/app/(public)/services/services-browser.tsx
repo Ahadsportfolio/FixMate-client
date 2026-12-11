@@ -2,7 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, ChevronLeft, ChevronRight, Search, SlidersHorizontal } from "lucide-react";
+import {
+  AlertCircle,
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  SearchX,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import { ApiClientError, apiFetchRaw } from "@/lib/api";
 import { SERVICE_CATEGORIES } from "@/lib/routes";
 import { Button } from "@/components/ui/button";
@@ -106,12 +114,27 @@ function ServicesBrowserContent({
       : "newest";
   const currentPage = Number(searchParams.get("page") || "1");
 
-  const hasFilters = useMemo(() => {
-    const params = new URLSearchParams(queryString);
-    return ["q", "category", "mode", "sort", "page"].some((key) =>
-      params.has(key)
-    );
-  }, [queryString]);
+  const activeFilters = useMemo(() => {
+    const filters: { key: string; label: string }[] = [];
+    if (query) filters.push({ key: "q", label: `Search: ${query}` });
+    if (categoryValue !== "all") {
+      filters.push({ key: "category", label: `Category: ${categoryValue}` });
+    }
+    if (modeValue !== "all") {
+      filters.push({ key: "mode", label: `Mode: ${modeValue}` });
+    }
+    if (sortValue !== "newest") {
+      filters.push({
+        key: "sort",
+        label: `Sort: ${sortValue === "price_asc" ? "Low to high" : "High to low"}`,
+      });
+    }
+    if (currentPage > 1) {
+      filters.push({ key: "page", label: `Page: ${currentPage}` });
+    }
+    return filters;
+  }, [categoryValue, currentPage, modeValue, query, sortValue]);
+  const hasFilters = activeFilters.length > 0;
 
   useEffect(() => {
     const normalizedQuery = searchValue.trim();
@@ -306,7 +329,7 @@ function ServicesBrowserContent({
             ? "Loading available services..."
             : `${total} ${total === 1 ? "service" : "services"} available`}
         </p>
-        {hasFilters && (
+        {hasFilters && (loading || error || services.length > 0) && (
           <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>
             Clear filters
           </Button>
@@ -337,23 +360,76 @@ function ServicesBrowserContent({
       ) : loading ? (
         <ResultsSkeleton />
       ) : services.length === 0 ? (
-        <div className="rounded-[12px] border border-dashed border-border bg-card px-6 py-14 text-center">
-          <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <Search aria-hidden="true" className="size-5" />
+        <section
+          aria-labelledby="empty-services-heading"
+          className="relative isolate overflow-hidden rounded-[16px] border border-primary/15 bg-gradient-to-br from-primary/[0.04] via-card to-amber-50/70 px-4 py-10 text-center shadow-xs sm:px-8 sm:py-14"
+        >
+          <div
+            aria-hidden="true"
+            className="absolute -right-12 -top-16 -z-10 size-44 rounded-full bg-amber-400/10 blur-2xl"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute -bottom-20 -left-10 -z-10 size-44 rounded-full bg-primary/10 blur-2xl"
+          />
+          <div className="mx-auto flex size-14 items-center justify-center rounded-[16px] border border-primary/10 bg-white text-primary shadow-sm">
+            <SearchX aria-hidden="true" className="size-6" />
           </div>
-          <h2 className="mt-4 font-heading text-xl font-semibold">
-            No services found
-          </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-            Try another search or clear your filters. New verified services will
-            appear here as technicians join FixMate.
+          <p className="mt-5 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+            FixMate service search
           </p>
-          {hasFilters && (
-            <Button type="button" className="mt-5" onClick={clearFilters}>
-              Clear filters
-            </Button>
+          <h2
+            id="empty-services-heading"
+            className="mt-2 font-heading text-xl font-bold sm:text-2xl"
+          >
+            {hasFilters ? "No services match these filters" : "No services available yet"}
+          </h2>
+          <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
+            {query
+              ? `We couldn't find a service for "${query}". Try a broader search or remove a filter.`
+              : hasFilters
+                ? "There aren't any services for this combination yet. Remove a filter or clear them all to see more options."
+                : "Verified repair services will appear here as local technicians join FixMate. Check back soon."}
+          </p>
+
+          {activeFilters.length > 0 && (
+            <div
+              role="group"
+              aria-label="Active filters"
+              className="mx-auto mt-5 flex max-w-2xl flex-wrap justify-center gap-2"
+            >
+              {activeFilters.map(({ key, label }) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-label={`Remove ${label} filter`}
+                  onClick={() =>
+                    key === "page" ? changePage(1) : updateFilter(key, "")
+                  }
+                  className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-white/90 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/30 hover:bg-primary/5"
+                >
+                  <span className="truncate">{label}</span>
+                  <X aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+                </button>
+              ))}
+            </div>
           )}
-        </div>
+
+          <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            {hasFilters ? (
+              <Button type="button" onClick={clearFilters}>
+                Clear all filters
+              </Button>
+            ) : (
+              <Button type="button" onClick={() => router.push("/about")}>
+                See how FixMate works
+              </Button>
+            )}
+            <p className="text-xs text-muted-foreground">
+              You can also adjust your search above.
+            </p>
+          </div>
+        </section>
       ) : (
         <>
           <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

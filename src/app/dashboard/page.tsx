@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { getServerSession } from "@/lib/auth";
 import { getDashboardPathForRole } from "@/lib/routes";
 
+export const instant = false;
+
 async function DashboardRedirector() {
   const session = await getServerSession();
   if (!session?.user) {
