@@ -9,21 +9,21 @@ interface LogoProps {
 }
 
 export function Logo({ href = "/", className, size = "md" }: LogoProps) {
-  const iconBoxSize = size === "sm" ? "size-8 rounded-[8px]" : "size-9 rounded-[10px]";
-  const iconSize = size === "sm" ? "size-4" : "size-5";
-  const textSize = size === "sm" ? "text-lg" : "text-xl";
+  const iconBoxSize = size === "sm" ? "size-7 rounded-[4px]" : "size-8 rounded-[5px]";
+  const iconSize = size === "sm" ? "size-3.5" : "size-4";
+  const textSize = size === "sm" ? "text-base" : "text-lg";
 
   return (
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center gap-2.5 font-heading font-bold tracking-tight text-foreground transition-opacity hover:opacity-90",
+        "inline-flex items-center gap-2 font-heading font-bold tracking-[-0.03em] text-foreground transition-opacity hover:opacity-85",
         className
       )}
     >
       <span
         className={cn(
-          "inline-flex items-center justify-center bg-primary text-primary-foreground shadow-xs",
+          "inline-flex items-center justify-center bg-primary text-primary-foreground",
           iconBoxSize
         )}
       >

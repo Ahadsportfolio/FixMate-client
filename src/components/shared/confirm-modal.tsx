@@ -43,13 +43,13 @@ export function ConfirmModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 p-4"
       onClick={() => {
         if (!loading) onClose();
       }}
     >
       <div
-        className="w-full max-w-md rounded-[12px] border border-border bg-card p-6 shadow-lg"
+        className="w-full max-w-md rounded-[8px] border border-border bg-card p-6"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -57,11 +57,11 @@ export function ConfirmModal({
             <span
               className={
                 destructive
-                  ? "flex size-10 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive"
-                  : "flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"
+                  ? "flex size-9 shrink-0 items-center justify-center rounded-[5px] bg-destructive/10 text-destructive"
+                  : "flex size-9 shrink-0 items-center justify-center rounded-[5px] bg-primary/10 text-primary"
               }
             >
-              <AlertTriangle aria-hidden="true" className="size-5" />
+              <AlertTriangle aria-hidden="true" className="size-4.5" />
             </span>
             <div>
               <h2
@@ -80,13 +80,13 @@ export function ConfirmModal({
             onClick={onClose}
             disabled={loading}
             aria-label="Close dialog"
-            className="rounded-[8px] p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+            className="rounded-[4px] p-1 text-muted-foreground transition-colors hover:bg-surface hover:text-foreground disabled:opacity-50"
           >
             <X className="size-4" />
           </button>
         </div>
 
-        <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+        <div className="mt-6 flex flex-col-reverse gap-2.5 border-t border-border pt-4 sm:flex-row sm:justify-end">
           <Button
             type="button"
             variant="outline"

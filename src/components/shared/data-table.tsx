@@ -35,9 +35,9 @@ export function DataTable<T>({
         <div className="overflow-x-auto">
           <table aria-label={ariaLabel} className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-border bg-surface text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-border bg-surface text-xs font-semibold text-muted-foreground">
                 {columns.map((column) => (
-                  <th key={column.key} className={column.className ?? "px-4 py-3.5"}>
+                  <th key={column.key} className={column.className ?? "px-4 py-3"}>
                     {column.header}
                   </th>
                 ))}
@@ -45,11 +45,11 @@ export function DataTable<T>({
             </thead>
             <tbody className="divide-y divide-border bg-card">
               {data.map((row) => (
-                <tr key={getRowKey(row)} className="transition-colors hover:bg-surface/70">
+                <tr key={getRowKey(row)} className="transition-colors hover:bg-surface/45">
                   {columns.map((column) => (
                     <td
                       key={column.key}
-                      className={column.className ?? "px-4 py-3.5 align-middle"}
+                      className={column.className ?? "px-4 py-3 align-middle"}
                     >
                       {column.render(row)}
                     </td>
@@ -66,11 +66,11 @@ export function DataTable<T>({
 
 export function TableSkeleton({ rows = 5 }: { rows?: number }) {
   return (
-    <div aria-label="Loading records" className="space-y-3">
+    <div aria-label="Loading records" className="space-y-2.5">
       {Array.from({ length: rows }, (_, index) => (
         <div
           key={index}
-          className="h-16 animate-pulse rounded-[12px] border border-border bg-card"
+          className="h-14 animate-pulse rounded-[6px] border border-border bg-card"
         />
       ))}
     </div>
@@ -79,17 +79,17 @@ export function TableSkeleton({ rows = 5 }: { rows?: number }) {
 
 export function OverviewSkeleton() {
   return (
-    <div aria-label="Loading dashboard overview" className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {Array.from({ length: 3 }, (_, index) => (
-          <div key={index} className="h-32 animate-pulse rounded-[12px] bg-muted" />
+    <div aria-label="Loading dashboard overview" className="space-y-5">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, index) => (
+          <div key={index} className="h-24 animate-pulse rounded-[6px] bg-muted" />
         ))}
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
-        <div className="h-80 animate-pulse rounded-[12px] bg-muted" />
-        <div className="h-80 animate-pulse rounded-[12px] bg-muted" />
+        <div className="h-72 animate-pulse rounded-[6px] bg-muted" />
+        <div className="h-72 animate-pulse rounded-[6px] bg-muted" />
       </div>
-      <div className="h-64 animate-pulse rounded-[12px] bg-muted" />
+      <div className="h-56 animate-pulse rounded-[6px] bg-muted" />
     </div>
   );
 }

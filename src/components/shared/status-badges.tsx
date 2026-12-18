@@ -1,11 +1,11 @@
 import { cn } from "@/lib/utils";
 
 const BOOKING_STATUS_CLASSES: Record<string, string> = {
-  requested: "border-blue-200 bg-blue-100 text-blue-800",
-  accepted: "border-indigo-200 bg-indigo-100 text-indigo-800",
-  "in-progress": "border-amber-200 bg-amber-100 text-amber-800",
-  completed: "border-green-200 bg-green-100 text-green-800",
-  rejected: "border-red-200 bg-red-100 text-red-800",
+  requested: "border-blue-200 bg-blue-50 text-blue-800",
+  accepted: "border-indigo-200 bg-indigo-50 text-indigo-800",
+  "in-progress": "border-amber-200 bg-amber-50 text-amber-900",
+  completed: "border-green-200 bg-green-50 text-green-800",
+  rejected: "border-red-200 bg-red-50 text-red-800",
   cancelled: "border-slate-200 bg-slate-100 text-slate-700",
 };
 
@@ -19,9 +19,9 @@ const BOOKING_STATUS_LABELS: Record<string, string> = {
 };
 
 const APPROVAL_STATUS_CLASSES: Record<string, string> = {
-  pending: "border-amber-200 bg-amber-100 text-amber-800",
-  approved: "border-green-200 bg-green-100 text-green-800",
-  rejected: "border-red-200 bg-red-100 text-red-800",
+  pending: "border-amber-200 bg-amber-50 text-amber-900",
+  approved: "border-green-200 bg-green-50 text-green-800",
+  rejected: "border-red-200 bg-red-50 text-red-800",
 };
 
 const APPROVAL_STATUS_LABELS: Record<string, string> = {
@@ -72,8 +72,8 @@ export function PaymentBadge({
       className={cn(
         "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap",
         isPaid
-          ? "border-green-200 bg-green-100 text-green-800"
-          : "border-amber-500/80 bg-transparent text-amber-800",
+          ? "border-green-200 bg-green-50 text-green-800"
+          : "border-amber-600/70 bg-transparent text-amber-800",
         className
       )}
     >

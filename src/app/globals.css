@@ -25,6 +25,12 @@
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
+  --color-status-requested: var(--status-requested);
+  --color-status-accepted: var(--status-accepted);
+  --color-status-progress: var(--status-progress);
+  --color-status-completed: var(--status-completed);
+  --color-status-rejected: var(--status-rejected);
+  --color-status-cancelled: var(--status-cancelled);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -42,86 +48,101 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.2);
-  --radius-2xl: calc(var(--radius) * 1.6);
+  --radius-sm: calc(var(--radius) * 0.66);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) * 1.33);
+  --radius-xl: calc(var(--radius) * 1.66);
+  --radius-2xl: calc(var(--radius) * 2);
 }
 
 :root {
-  --surface: #f8fafc;
-  --ink: #0f172a;
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  /* Warm Workshop Paper Palette */
+  --surface: #f2ede3;
+  --ink: #17191c;
+  --background: #faf8f4;
+  --foreground: #17191c;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #17191c;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #0f766e;
-  --primary-hover: #115e59;
+  --popover-foreground: #17191c;
+  --primary: #0f6a62;
+  --primary-hover: #0b524c;
   --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #475569;
-  --accent: #f59e0b;
-  --accent-foreground: #0f172a;
-  --destructive: #dc2626;
-  --border: #e2e8f0;
-  --input: #cbd5e1;
-  --ring: #0f766e;
-  --chart-1: #0f766e;
-  --chart-2: #f59e0b;
-  --chart-3: #0284c7;
-  --chart-4: #6366f1;
-  --chart-5: #16a34a;
-  --radius: 0.625rem;
+  --secondary: #efeae0;
+  --secondary-foreground: #17191c;
+  --muted: #efeae0;
+  --muted-foreground: #525760;
+  --accent: #d96b27;
+  --accent-foreground: #ffffff;
+  --destructive: #c8332b;
+  --border: #dfd8ca;
+  --input: #c9c0b0;
+  --ring: #0f6a62;
+  /* Chart & Status Tokens */
+  --chart-1: #0f6a62;
+  --chart-2: #d96b27;
+  --chart-3: #2563eb;
+  --chart-4: #4f46e5;
+  --chart-5: #15803d;
+  --status-requested: #2563eb;
+  --status-accepted: #4f46e5;
+  --status-progress: #d97706;
+  --status-completed: #15803d;
+  --status-rejected: #c8332b;
+  --status-cancelled: #64748b;
+  /* Deliberate Sharp Radius Scale (6px base) */
+  --radius: 0.375rem;
   --sidebar: #ffffff;
-  --sidebar-foreground: #0f172a;
-  --sidebar-primary: #0f766e;
+  --sidebar-foreground: #17191c;
+  --sidebar-primary: #0f6a62;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f1f5f9;
-  --sidebar-accent-foreground: #0f172a;
-  --sidebar-border: #e2e8f0;
-  --sidebar-ring: #0f766e;
+  --sidebar-accent: #f2ede3;
+  --sidebar-accent-foreground: #17191c;
+  --sidebar-border: #dfd8ca;
+  --sidebar-ring: #0f6a62;
 }
 
 .dark {
-  --surface: #0b1120;
-  --ink: #f8fafc;
-  --background: #0b1120;
-  --foreground: #f8fafc;
-  --card: #111827;
-  --card-foreground: #f8fafc;
-  --popover: #111827;
-  --popover-foreground: #f8fafc;
-  --primary: #14b8a6;
-  --primary-hover: #0d9488;
-  --primary-foreground: #042f2e;
-  --secondary: #1e293b;
-  --secondary-foreground: #f8fafc;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
+  --surface: #15181c;
+  --ink: #f3f1ec;
+  --background: #0f1114;
+  --foreground: #f3f1ec;
+  --card: #181b20;
+  --card-foreground: #f3f1ec;
+  --popover: #181b20;
+  --popover-foreground: #f3f1ec;
+  --primary: #2dd4bf;
+  --primary-hover: #14b8a6;
+  --primary-foreground: #072623;
+  --secondary: #22262d;
+  --secondary-foreground: #f3f1ec;
+  --muted: #22262d;
+  --muted-foreground: #9ca3af;
   --accent: #f59e0b;
-  --accent-foreground: #0f172a;
+  --accent-foreground: #17191c;
   --destructive: #ef4444;
-  --border: #1e293b;
-  --input: #334155;
-  --ring: #14b8a6;
-  --chart-1: #14b8a6;
-  --chart-2: #fbbf24;
-  --chart-3: #38bdf8;
+  --border: #2a2f37;
+  --input: #3a404b;
+  --ring: #2dd4bf;
+  --chart-1: #2dd4bf;
+  --chart-2: #f59e0b;
+  --chart-3: #60a5fa;
   --chart-4: #818cf8;
   --chart-5: #4ade80;
-  --sidebar: #111827;
-  --sidebar-foreground: #f8fafc;
-  --sidebar-primary: #14b8a6;
-  --sidebar-primary-foreground: #042f2e;
-  --sidebar-accent: #1e293b;
-  --sidebar-accent-foreground: #f8fafc;
-  --sidebar-border: #1e293b;
-  --sidebar-ring: #14b8a6;
+  --status-requested: #60a5fa;
+  --status-accepted: #818cf8;
+  --status-progress: #fbbf24;
+  --status-completed: #4ade80;
+  --status-rejected: #f87171;
+  --status-cancelled: #94a3b8;
+  --sidebar: #181b20;
+  --sidebar-foreground: #f3f1ec;
+  --sidebar-primary: #2dd4bf;
+  --sidebar-primary-foreground: #072623;
+  --sidebar-accent: #22262d;
+  --sidebar-accent-foreground: #f3f1ec;
+  --sidebar-border: #2a2f37;
+  --sidebar-ring: #2dd4bf;
 }
 
 @layer base {
@@ -142,20 +163,43 @@
   }
 }
 
+@keyframes workshop-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-workshop-rise {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 @layer components {
   .fixmate-container {
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
 
   .fixmate-section-heading {
-    @apply font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl;
+    @apply font-heading text-2xl font-bold tracking-[-0.025em] text-foreground sm:text-3xl;
   }
 
   .fixmate-section-subtitle {
-    @apply mt-2 text-base leading-relaxed text-muted-foreground;
+    @apply mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base;
   }
 
   .fixmate-card {
-    @apply rounded-[12px] border border-border bg-card text-card-foreground shadow-xs transition-shadow duration-200;
+    @apply rounded-[6px] border border-border bg-card text-card-foreground transition-colors duration-150;
+  }
+
+  .animate-workshop-rise {
+    animation: workshop-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
