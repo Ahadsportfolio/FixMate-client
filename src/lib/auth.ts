@@ -22,6 +22,7 @@ function getTrustedOrigins(): string[] {
       candidates
         .map((origin) => origin?.trim())
         .filter((origin): origin is string => Boolean(origin))
+        .map((origin) => new URL(origin).origin)
     )
   );
 }
@@ -36,7 +37,7 @@ function getAuthBaseURL(): string {
     vercelUrl ||
     "http://localhost:3000";
 
-  return configuredURL.replace(/\/+$/, "");
+  return new URL(configuredURL).origin;
 }
 
 function createAuth() {
@@ -51,6 +52,12 @@ function createAuth() {
     secret: process.env.BETTER_AUTH_SECRET?.trim(),
     database: mongodbAdapter(db, { client }),
     trustedOrigins: getTrustedOrigins(),
+    account: {
+      accountLinking: {
+        enabled: true,
+        trustedProviders: ["google"],
+      },
+    },
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 6,
@@ -97,8 +104,30 @@ function createAuth() {
     databaseHooks: {
       user: {
         create: {
-          before: async (user) => {
-            const safeRole = user.role === "technician" ? "technician" : "customer";
+          before: async (user, context) => {
+            const isGoogleRegistration = context?.params?.id === "google";
+            const safeRole =
+              !isGoogleRegistration && user.role === "technician"
+                ? "technician"
+                : "customer";
+            return {
+              data: {
+                ...user,
+                role: safeRole,
+              },
+            };
+          },
+        },
+        update: {
+          before: async (user, context) => {
+            if (!Object.hasOwn(user, "role")) return;
+
+            const sessionRole = context?.context.session?.user?.role;
+            const safeRole =
+              sessionRole === "technician" || sessionRole === "admin"
+                ? sessionRole
+                : "customer";
+
             return {
               data: {
                 ...user,

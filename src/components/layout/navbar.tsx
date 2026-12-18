@@ -93,7 +93,12 @@ export function Navbar() {
     if (signingOut) return;
     setSigningOut(true);
     try {
-      await signOut();
+      const result = await signOut();
+      if (result.error) {
+        toast.error(result.error.message || "Could not sign out. Please try again.");
+        return;
+      }
+
       clearExpressToken();
       setDropdownOpen(false);
       setMobileOpen(false);

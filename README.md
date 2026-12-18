@@ -29,3 +29,26 @@
 ## Environment Variables
 Copy `.env.example` to `.env.local` and configure:
 `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_APP_URL`, `BETTER_AUTH_URL`, `TRUSTED_ORIGINS`, `BETTER_AUTH_SECRET`, `MONGODB_URI`, `DB_NAME`, `JWT_SECRET`, `IMGBB_API_KEY`, and optional `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.
+
+## Google OAuth Setup
+
+Create a Google OAuth client of type **Web application** and register these
+authorized JavaScript origins:
+
+- `http://localhost:3000`
+- `https://fixmate-client-mu-dusky.vercel.app`
+
+Register these exact authorized redirect URIs:
+
+- `http://localhost:3000/api/auth/callback/google`
+- `https://fixmate-client-mu-dusky.vercel.app/api/auth/callback/google`
+
+Better Auth serves the Google callback at
+`<BETTER_AUTH_URL>/api/auth/callback/google`. Keep `BETTER_AUTH_URL` set to the
+origin currently serving the Next.js app (`http://localhost:3000` locally and
+the production client origin in Vercel). Set `NEXT_PUBLIC_APP_URL` and
+`TRUSTED_ORIGINS` to the corresponding client origin(s); do not use the Express
+API URL for the OAuth base URL. Put `GOOGLE_CLIENT_ID` and
+`GOOGLE_CLIENT_SECRET` in server-side environment configuration only, not in
+`NEXT_PUBLIC_*` variables. Google account linking requires the existing local
+account's email to be verified; public Google registrations are always Customers.

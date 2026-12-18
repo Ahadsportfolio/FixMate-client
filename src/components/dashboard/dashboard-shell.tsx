@@ -112,7 +112,12 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     if (signingOut) return;
     setSigningOut(true);
     try {
-      await signOut();
+      const result = await signOut();
+      if (result.error) {
+        toast.error(result.error.message || "Could not sign out. Please try again.");
+        return;
+      }
+
       clearExpressToken();
       toast.success("Signed out successfully");
       router.push("/");
