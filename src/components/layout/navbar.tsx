@@ -109,19 +109,19 @@ export function Navbar() {
 
   const roleBadgeClasses =
     role === "admin"
-      ? "bg-amber-100 text-amber-800 border-amber-200"
+      ? "bg-amber-50 text-amber-900 border-amber-200"
       : role === "technician"
-        ? "bg-teal-100 text-teal-800 border-teal-200"
-        : "bg-slate-100 text-slate-700 border-slate-200";
+        ? "bg-teal-50 text-teal-900 border-teal-200"
+        : "bg-surface text-foreground border-border";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/90 bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
       <div className="fixmate-container flex h-16 items-center justify-between gap-4">
         <div className="flex items-center gap-8">
           <Logo />
           <nav
             aria-label="Main navigation"
-            className="hidden items-center gap-1 md:flex"
+            className="hidden items-center gap-6 md:flex"
           >
             {NAV_LINKS.map((link) => {
               const active = isActive(link.href);
@@ -130,22 +130,28 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   className={cn(
-                    "rounded-[10px] px-3.5 py-2 text-sm font-medium transition-colors",
+                    "relative py-5 text-sm font-medium transition-colors",
                     active
-                      ? "bg-primary/10 font-semibold text-primary"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                      ? "font-semibold text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {link.label}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-0.5 bg-primary"
+                    />
+                  )}
                 </Link>
               );
             })}
           </nav>
         </div>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2.5 md:flex">
           {isPending ? (
-            <div className="h-9 w-32 animate-pulse rounded-[10px] bg-muted" />
+            <div className="h-9 w-32 animate-pulse rounded-[6px] bg-muted" />
           ) : user ? (
             <div className="relative" ref={dropdownRef}>
               <button
@@ -153,7 +159,7 @@ export function Navbar() {
                 onClick={() => setDropdownOpen((prev) => !prev)}
                 aria-expanded={dropdownOpen}
                 aria-haspopup="menu"
-                className="flex cursor-pointer items-center gap-2.5 rounded-[10px] border border-border bg-card px-2.5 py-1.5 text-left transition-colors hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex cursor-pointer items-center gap-2.5 rounded-[6px] border border-border bg-card px-2.5 py-1.5 text-left transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {user.image && failedImageUrl !== user.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -161,18 +167,18 @@ export function Navbar() {
                     src={user.image}
                     alt={user.name || "User avatar"}
                     onError={() => setFailedImageUrl(user.image ?? null)}
-                    className="size-8 rounded-full border border-border object-cover"
+                    className="size-7 rounded-full border border-border object-cover"
                   />
                 ) : (
-                  <span className="inline-flex size-8 items-center justify-center rounded-full bg-primary/12 font-heading text-xs font-bold text-primary">
+                  <span className="inline-flex size-7 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
                     {getInitials(user.name, user.email)}
                   </span>
                 )}
                 <div className="max-w-[140px]">
-                  <p className="truncate text-sm font-semibold leading-tight text-foreground">
+                  <p className="truncate text-xs font-semibold leading-tight text-foreground">
                     {user.name || "Account"}
                   </p>
-                  <p className="truncate text-[11px] font-medium text-muted-foreground">
+                  <p className="truncate text-[11px] text-muted-foreground">
                     {ROLE_LABELS[role]}
                   </p>
                 </div>
@@ -187,7 +193,7 @@ export function Navbar() {
               {dropdownOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-64 rounded-[12px] border border-border bg-card p-2 shadow-lg"
+                  className="absolute right-0 mt-2 w-64 rounded-[6px] border border-border bg-card p-1.5 shadow-md"
                 >
                   <div className="border-b border-border px-3 py-2.5">
                     <div className="flex items-center justify-between gap-2">
@@ -208,11 +214,11 @@ export function Navbar() {
                     </p>
                   </div>
 
-                  <div className="mt-1.5 flex flex-col gap-1">
+                  <div className="mt-1 flex flex-col gap-0.5">
                     <Link
                       href={dashboardHref}
                       role="menuitem"
-                      className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                      className="flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface"
                     >
                       <LayoutDashboard className="size-4 text-primary" />
                       Dashboard
@@ -220,7 +226,7 @@ export function Navbar() {
                     <Link
                       href="/dashboard/profile"
                       role="menuitem"
-                      className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                      className="flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface"
                     >
                       <UserCog className="size-4 text-muted-foreground" />
                       Update Profile
@@ -230,7 +236,7 @@ export function Navbar() {
                       role="menuitem"
                       onClick={handleSignOut}
                       disabled={signingOut}
-                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-3 py-2 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
+                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-[4px] px-3 py-2 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
                     >
                       <LogOut className="size-4" />
                       {signingOut ? "Signing out..." : "Sign Out"}
@@ -240,10 +246,10 @@ export function Navbar() {
               )}
             </div>
           ) : (
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
               <Link
                 href="/sign-in"
-                className={buttonVariants({ variant: "outline", size: "sm" })}
+                className={buttonVariants({ variant: "ghost", size: "sm" })}
               >
                 Sign In
               </Link>
@@ -251,7 +257,7 @@ export function Navbar() {
                 href="/sign-up"
                 className={buttonVariants({ variant: "default", size: "sm" })}
               >
-                Sign Up
+                Join FixMate
               </Link>
             </div>
           )}
@@ -262,14 +268,14 @@ export function Navbar() {
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={mobileOpen}
-          className="inline-flex size-10 cursor-pointer items-center justify-center rounded-[10px] border border-border text-foreground transition-colors hover:bg-muted md:hidden"
+          className="inline-flex size-9 cursor-pointer items-center justify-center rounded-[6px] border border-border bg-card text-foreground transition-colors hover:bg-surface md:hidden"
         >
           {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-border bg-white px-4 py-4 md:hidden">
+        <div className="border-t border-border bg-card px-4 py-4 md:hidden">
           <nav className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => {
               const active = isActive(link.href);
@@ -278,10 +284,10 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   className={cn(
-                    "rounded-[10px] px-3.5 py-2.5 text-sm font-medium transition-colors",
+                    "rounded-[5px] px-3 py-2.5 text-sm font-medium transition-colors",
                     active
-                      ? "bg-primary/10 font-semibold text-primary"
-                      : "text-foreground hover:bg-muted"
+                      ? "bg-surface font-semibold text-primary"
+                      : "text-foreground hover:bg-surface"
                   )}
                 >
                   {link.label}
@@ -292,10 +298,10 @@ export function Navbar() {
 
           <div className="mt-4 border-t border-border pt-4">
             {isPending ? (
-              <div className="h-10 w-full animate-pulse rounded-[10px] bg-muted" />
+              <div className="h-10 w-full animate-pulse rounded-[6px] bg-muted" />
             ) : user ? (
               <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between rounded-[10px] bg-muted/60 px-3 py-2.5">
+                <div className="flex items-center justify-between rounded-[6px] border border-border bg-surface px-3 py-2.5">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-foreground">
                       {user.name}
@@ -365,7 +371,7 @@ export function Navbar() {
                     className: "w-full",
                   })}
                 >
-                  Sign Up
+                  Join FixMate
                 </Link>
               </div>
             )}
