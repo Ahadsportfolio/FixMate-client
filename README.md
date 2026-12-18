@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FixMate Client
 
-## Getting Started
+**Project Name:** FixMate — Verified Device & Appliance Repair Booking Platform (Frontend)  
+**Purpose:** Next.js (App Router, TypeScript) web application where customers discover approved repair services, submit repair requests, track job status, and pay via Stripe after completion, while technicians manage listings/requests and admins moderate the platform.  
+**Live URL:** `<pending-vercel-deployment-url>`
 
-First, run the development server:
+## Demo Credentials
+- **Admin:** `admin@fixmate-demo.com` / `Admin@123`
+- **Technician 1:** `rahim.tech@fixmate-demo.com` / `Tech@1234`
+- **Technician 2:** `sumaiya.tech@fixmate-demo.com` / `Tech@1234`
+- **Customer 1:** `customer@fixmate-demo.com` / `Customer@123`
+- **Customer 2:** `nadia.customer@fixmate-demo.com` / `Customer@123`
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Key Features
+- **Public Marketplace:** Hero with service search, 6 latest featured services, How It Works, 7 appliance/device categories, About page, and URL-driven `/services` search/filter/sort/pagination.
+- **Role-Based Authentication & Route Protection:** BetterAuth (MongoDB adapter) with Customer/Technician sign-up role enforcement, Next.js `proxy.ts`, server-side `RoleGuard` dashboard layouts, and short-lived HS256 JWT bridge (`/api/express-token`).
+- **Customer Dashboard:** Overview stats & Recharts analytics, My Bookings (cancel confirmation modal, post-completion Stripe Pay Now), Payment History, and `/payment/success` + `/payment/cancel`.
+- **Technician Dashboard:** Overview stats & earnings chart, Add Service (ImgBB upload), My Services CRUD (edit modal resetting to pending, delete confirmation modal, availability toggle), and Repair Requests pipeline actions.
+- **Admin Dashboard:** Platform overview with charts, User management (role updates, self-lock), Service moderation (pending-first Approve/Reject), Bookings filter view, and Transactions ledger with total revenue.
+- **Profile Management:** `/dashboard/profile` updates profile fields + ImgBB avatar and refreshes the BetterAuth session live without logging out.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## NPM Packages Used
+- `next`, `react`, `react-dom`, `typescript`
+- `better-auth`, `mongodb`, `jose`
+- `tailwindcss`, `shadcn`, `class-variance-authority`, `clsx`, `tailwind-merge`, `tw-animate-css`
+- `lucide-react`, `react-icons`, `sonner`, `recharts`
+- `react-hook-form`, `@hookform/resolvers`, `zod`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Environment Variables
+Copy `.env.example` to `.env.local` and configure:
+`NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_APP_URL`, `BETTER_AUTH_URL`, `TRUSTED_ORIGINS`, `BETTER_AUTH_SECRET`, `MONGODB_URI`, `DB_NAME`, `JWT_SECRET`, `IMGBB_API_KEY`, and optional `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.

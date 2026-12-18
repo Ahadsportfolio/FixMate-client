@@ -27,10 +27,13 @@ function getTrustedOrigins(): string[] {
 }
 
 function getAuthBaseURL(): string {
+  const vercelUrl = process.env.VERCEL_URL?.trim()
+    ? `https://${process.env.VERCEL_URL.trim()}`
+    : "";
   const configuredURL =
     process.env.BETTER_AUTH_URL?.trim() ||
     process.env.NEXT_PUBLIC_APP_URL?.trim() ||
-    "https://fixmate-client-25skdcnrp-organicseller655-6391s-projects.vercel.app" ||
+    vercelUrl ||
     "http://localhost:3000";
 
   return configuredURL.replace(/\/+$/, "");
