@@ -11,7 +11,7 @@ function getTrustedOrigins(): string[] {
     "http://localhost:3000",
     "http://127.0.0.1:3000",
     "http://[::1]:3000",
-    "https://fixmate-client-25skdcnrp-organicseller655-6391s-projects.vercel.app",
+    "https://fixmate-client-mu-dusky.vercel.app",
     process.env.BETTER_AUTH_URL,
     process.env.NEXT_PUBLIC_APP_URL,
     ...(process.env.TRUSTED_ORIGINS?.split(",") ?? []),

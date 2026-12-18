@@ -2,7 +2,7 @@
 
 **Project Name:** FixMate — Verified Device & Appliance Repair Booking Platform (Frontend)  
 **Purpose:** Next.js (App Router, TypeScript) web application where customers discover approved repair services, submit repair requests, track job status, and pay via Stripe after completion, while technicians manage listings/requests and admins moderate the platform.  
-**Live URL:** `<pending-vercel-deployment-url>`
+**Live URL:** https://fixmate-client-mu-dusky.vercel.app/
 
 ## Demo Credentials
 - **Admin:** `admin@fixmate-demo.com` / `Admin@123`
