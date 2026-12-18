@@ -6,12 +6,24 @@ import { getMongoClient, getMongoDb } from "./mongo";
 
 export type UserRole = "customer" | "technician" | "admin";
 
+function getVercelOrigin(): string | undefined {
+  const vercelURL = process.env.VERCEL_URL?.trim();
+  if (!vercelURL) return undefined;
+
+  const absoluteURL = /^https?:\/\//i.test(vercelURL)
+    ? vercelURL
+    : `https://${vercelURL}`;
+  return new URL(absoluteURL).origin;
+}
+
 function getTrustedOrigins(): string[] {
+  const vercelOrigin = getVercelOrigin();
   const candidates = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
     "http://[::1]:3000",
     "https://fixmate-client-mu-dusky.vercel.app",
+    vercelOrigin,
     process.env.BETTER_AUTH_URL,
     process.env.NEXT_PUBLIC_APP_URL,
     ...(process.env.TRUSTED_ORIGINS?.split(",") ?? []),
@@ -28,13 +40,13 @@ function getTrustedOrigins(): string[] {
 }
 
 function getAuthBaseURL(): string {
-  const vercelUrl = process.env.VERCEL_URL?.trim()
-    ? `https://${process.env.VERCEL_URL.trim()}`
-    : "";
+  const vercelOrigin = getVercelOrigin();
+  const isVercelPreview = process.env.VERCEL_ENV === "preview";
   const configuredURL =
+    (isVercelPreview && vercelOrigin) ||
     process.env.BETTER_AUTH_URL?.trim() ||
     process.env.NEXT_PUBLIC_APP_URL?.trim() ||
-    vercelUrl ||
+    vercelOrigin ||
     "http://localhost:3000";
 
   return new URL(configuredURL).origin;

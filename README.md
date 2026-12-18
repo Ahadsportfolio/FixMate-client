@@ -52,3 +52,10 @@ API URL for the OAuth base URL. Put `GOOGLE_CLIENT_ID` and
 `GOOGLE_CLIENT_SECRET` in server-side environment configuration only, not in
 `NEXT_PUBLIC_*` variables. Google account linking requires the existing local
 account's email to be verified; public Google registrations are always Customers.
+
+Vercel Preview deployments trust only their exact `VERCEL_URL` host and use it
+as Better Auth's base URL. Google Cloud must also authorize that deployment's
+exact callback URI (`https://<VERCEL_URL>/api/auth/callback/google`); Google
+does not support wildcard redirect URIs. Preview URLs can change per deployment,
+so use the stable production URL for Google sign-in unless the current preview
+callback has been explicitly registered.
