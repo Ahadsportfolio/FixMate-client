@@ -42,12 +42,16 @@ function getTrustedOrigins(): string[] {
 function getAuthBaseURL(): string {
   const vercelOrigin = getVercelOrigin();
   const isVercelPreview = process.env.VERCEL_ENV === "preview";
-  const configuredURL =
-    (isVercelPreview && vercelOrigin) ||
-    process.env.BETTER_AUTH_URL?.trim() ||
-    process.env.NEXT_PUBLIC_APP_URL?.trim() ||
-    vercelOrigin ||
-    "http://localhost:3000";
+  const configuredURL = isVercelPreview
+    ? vercelOrigin || "https://fixmate-client-mu-dusky.vercel.app"
+    : vercelOrigin &&
+        (process.env.VERCEL_ENV === "production" ||
+          process.env.VERCEL === "1")
+      ? "https://fixmate-client-mu-dusky.vercel.app"
+      : process.env.BETTER_AUTH_URL?.trim() ||
+        process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+        vercelOrigin ||
+        "http://localhost:3000";
 
   return new URL(configuredURL).origin;
 }
