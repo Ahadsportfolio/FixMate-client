@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react";
 import { FaGoogle } from "react-icons/fa6";
@@ -34,7 +34,6 @@ const signInSchema = z.object({
 type SignInValues = z.infer<typeof signInSchema>;
 
 export function SignInForm({ googleEnabled = false }: { googleEnabled?: boolean }) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -73,8 +72,7 @@ export function SignInForm({ googleEnabled = false }: { googleEnabled?: boolean 
         !callbackUrl.startsWith("/sign-in") &&
         !callbackUrl.startsWith("/sign-up")
       ) {
-        router.push(callbackUrl);
-        router.refresh();
+        window.location.assign(callbackUrl);
         return;
       }
 
@@ -86,8 +84,7 @@ export function SignInForm({ googleEnabled = false }: { googleEnabled?: boolean 
         role = freshSession.data?.user?.role ?? undefined;
       }
 
-      router.push(getDashboardPathForRole(role));
-      router.refresh();
+      window.location.assign(getDashboardPathForRole(role));
     } catch {
       toast.error("Unable to sign in right now. Please try again.");
     }

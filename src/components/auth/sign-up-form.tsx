@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CheckCircle2,
@@ -50,7 +49,6 @@ const signUpSchema = z.object({
 type SignUpValues = z.infer<typeof signUpSchema>;
 
 export function SignUpForm({ googleEnabled = false }: { googleEnabled?: boolean }) {
-  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
 
@@ -97,8 +95,7 @@ export function SignUpForm({ googleEnabled = false }: { googleEnabled?: boolean 
 
       clearExpressToken();
       toast.success("Account created! Welcome to FixMate.");
-      router.push(getDashboardPathForRole(safeRole));
-      router.refresh();
+      window.location.assign(getDashboardPathForRole(safeRole));
     } catch {
       toast.error("Something went wrong during sign up. Please try again.");
     }
