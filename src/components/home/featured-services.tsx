@@ -7,6 +7,7 @@ import {
 } from "@/components/services/service-card";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { getApiBaseUrl } from "@/lib/api-url";
 
 interface FeaturedServicesResponse {
   success?: boolean;
@@ -24,16 +25,12 @@ export function FeaturedServicesSkeleton() {
 }
 
 export async function FeaturedServicesSection() {
-  const apiBaseUrl = (
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
-  ).replace(/\/+$/, "");
-
   let services: Service[] = [];
   let loadError = false;
 
   try {
     const response = await fetch(
-      `${apiBaseUrl}/api/services?sort=newest&limit=6`,
+      `${getApiBaseUrl()}/api/services?sort=newest&limit=6`,
       { cache: "no-store" }
     );
     if (!response.ok) {

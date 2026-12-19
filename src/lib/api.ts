@@ -1,5 +1,7 @@
 "use client";
 
+import { getApiBaseUrl } from "@/lib/api-url";
+
 export class ApiClientError extends Error {
   status: number;
   payload?: unknown;
@@ -88,25 +90,6 @@ export async function getExpressToken(forceRefresh = false): Promise<string> {
   } finally {
     inFlightTokenPromise = null;
   }
-}
-
-function getApiBaseUrl(): string {
-  const configuredUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
-  const isBrowser = typeof window !== "undefined";
-  const isLocalBrowser =
-    isBrowser &&
-    (window.location.hostname === "localhost" ||
-      window.location.hostname === "127.0.0.1");
-  const isLocalConfiguredUrl =
-    !configuredUrl ||
-    /^https?:\/\/(?:localhost|127\.0\.0\.1)(?:[:/]|$)/i.test(configuredUrl);
-
-  const baseUrl =
-    isBrowser && !isLocalBrowser && isLocalConfiguredUrl
-      ? "https://fitmate-server.vercel.app"
-      : configuredUrl || "http://localhost:5000";
-
-  return baseUrl.replace(/\/+$/, "");
 }
 
 function buildUrl(path: string): string {

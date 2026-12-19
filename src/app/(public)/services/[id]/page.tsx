@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ServiceDetail } from "@/components/services/service-detail";
 import type { Service } from "@/components/services/service-card";
+import { getApiBaseUrl } from "@/lib/api-url";
 
 export const instant = false;
 
@@ -33,11 +34,8 @@ async function ServiceData({
     notFound();
   }
 
-  const apiBaseUrl = (
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
-  ).replace(/\/+$/, "");
   const response = await fetch(
-    `${apiBaseUrl}/api/services/${encodeURIComponent(id)}`,
+    `${getApiBaseUrl()}/api/services/${encodeURIComponent(id)}`,
     { cache: "no-store" }
   );
 
