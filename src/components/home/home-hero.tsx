@@ -1,18 +1,14 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  CheckCircle2,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  Wrench,
-} from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+import { ArrowRight, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+
+const QUICK_LINKS = ["AC", "Smartphone", "Laptop & PC", "Electrical"] as const;
 
 export function HomeHero() {
   const router = useRouter();
@@ -27,161 +23,100 @@ export function HomeHero() {
   }
 
   return (
-    <section className="relative overflow-hidden border-b border-border bg-white">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-primary/5 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 left-1/4 size-80 rounded-full bg-accent/10 blur-3xl"
-      />
+    <section className="border-b border-border bg-background">
+      <div className="fixmate-container grid gap-10 py-10 sm:py-14 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-16">
+        <div className="space-y-6 lg:col-span-7">
+          <p className="animate-workshop-rise font-mono text-xs font-medium tracking-wide text-muted-foreground">
+            Dhaka &amp; Chattogram · Home visits and shop drop-offs
+          </p>
 
-      <div className="fixmate-container relative grid gap-10 py-14 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:py-20">
-        <div className="space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/8 px-3.5 py-1.5 text-xs font-semibold text-primary">
-            <ShieldCheck aria-hidden="true" className="size-4" />
-            Verified Technicians • Pay Only After Completion
-          </div>
-
-          <h1 className="font-heading text-4xl font-bold leading-[1.12] tracking-tight text-foreground sm:text-5xl">
-            Broken Device? Get It Fixed by Verified Technicians
+          <h1
+            className="animate-workshop-rise font-heading text-4xl font-bold leading-[1.05] tracking-[-0.035em] text-foreground sm:text-5xl lg:text-[64px]"
+            style={{ animationDelay: "60ms" }}
+          >
+            Fix what broke.{" "}
+            <span className="font-medium text-primary">Pay after the job.</span>
           </h1>
 
-          <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Book trusted repair specialists across Bangladesh for smartphones,
-            laptops, ACs, refrigerators, TVs, washing machines, and home
-            electrical work—with transparent USD pricing.
+          <p
+            className="animate-workshop-rise max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg"
+            style={{ animationDelay: "120ms" }}
+          >
+            Book local technicians for phones, laptops, ACs, fridges, TVs,
+            washing machines, and wiring. Every listing shows its starting price
+            in USD, and checkout opens only once the repair is marked complete.
           </p>
 
           <form
             onSubmit={handleSearch}
-            className="flex flex-col gap-2.5 rounded-[12px] border border-border bg-surface p-2 sm:flex-row sm:items-center"
+            className="animate-workshop-rise flex flex-col gap-2 sm:max-w-xl sm:flex-row sm:items-stretch"
+            style={{ animationDelay: "180ms" }}
           >
             <div className="relative flex-1">
               <Search
                 aria-hidden="true"
-                className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
               />
               <Input
                 type="search"
                 aria-label="Search repair services"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search AC servicing, iPhone screen, laptop..."
-                className="border-0 bg-white pl-10 shadow-none focus-visible:ring-1"
+                placeholder="AC servicing, phone screen, laptop..."
+                className="h-12 bg-card pl-10 text-sm"
               />
             </div>
-            <Button type="submit" size="lg" className="sm:shrink-0">
-              Find Services
+            <Button type="submit" size="lg" className="h-12 px-6 sm:shrink-0">
+              Find a technician
               <ArrowRight aria-hidden="true" className="size-4" />
             </Button>
           </form>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Link
-              href="/services"
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              Browse All Services
-            </Link>
-            <Link
-              href="/about"
-              className={buttonVariants({ variant: "ghost", size: "sm" })}
-            >
-              How FixMate Works
-            </Link>
+          <div
+            className="animate-workshop-rise flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground"
+            style={{ animationDelay: "220ms" }}
+          >
+            <span className="font-medium text-foreground">Common repairs:</span>
+            {QUICK_LINKS.map((cat) => (
+              <Link
+                key={cat}
+                href={`/services?category=${encodeURIComponent(cat)}`}
+                className="underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
+              >
+                {cat}
+              </Link>
+            ))}
           </div>
         </div>
 
-        <div className="relative">
-          <div className="rounded-[16px] border border-border bg-gradient-to-br from-primary/5 via-card to-amber-50/60 p-6 shadow-sm sm:p-8">
-            <div className="flex items-center justify-between gap-4 border-b border-border pb-5">
-              <div className="flex items-center gap-3">
-                <span className="flex size-12 items-center justify-center rounded-[12px] bg-primary text-primary-foreground">
-                  <Wrench aria-hidden="true" className="size-6" />
-                </span>
-                <div>
-                  <p className="font-heading text-base font-bold text-foreground">
-                    FixMate Repair Protection
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Status-tracked from request to payment
-                  </p>
-                </div>
-              </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-800">
-                <Sparkles aria-hidden="true" className="size-3.5" />
-                Verified
-              </span>
+        <div
+          className="animate-workshop-rise lg:col-span-5"
+          style={{ animationDelay: "120ms" }}
+        >
+          <figure className="overflow-hidden rounded-[6px] border border-border bg-card">
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted lg:aspect-[4/4.6]">
+              <Image
+                src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1400&q=80"
+                alt="Technician inspecting circuit electronics on a repair workbench"
+                fill
+                preload
+                sizes="(min-width: 1024px) 40vw, 100vw"
+                className="object-cover"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-ink/80 via-ink/35 to-transparent"
+              />
+              <figcaption className="absolute inset-x-0 bottom-0 p-4 text-background">
+                <p className="text-sm font-semibold leading-snug">
+                  Checked listings. Tracked job stages.
+                </p>
+                <p className="mt-0.5 text-xs text-background/80">
+                  Requested → Accepted → In Progress → Completed
+                </p>
+              </figcaption>
             </div>
-
-            <div className="mt-5 space-y-3">
-              {[
-                {
-                  step: "01",
-                  title: "Admin-reviewed listings",
-                  detail: "Every service is vetted before appearing publicly.",
-                },
-                {
-                  step: "02",
-                  title: "Live repair status pipeline",
-                  detail: "Requested → Accepted → In Progress → Completed.",
-                },
-                {
-                  step: "03",
-                  title: "Stripe post-repair payment",
-                  detail: "Pay safely only once your technician completes the job.",
-                },
-              ].map((item) => (
-                <div
-                  key={item.step}
-                  className="flex items-start gap-3 rounded-[12px] border border-border/80 bg-white/90 p-3.5"
-                >
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 font-mono text-xs font-bold text-primary">
-                    {item.step}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-foreground">
-                      {item.title}
-                    </p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                      {item.detail}
-                    </p>
-                  </div>
-                  <CheckCircle2
-                    aria-hidden="true"
-                    className="mt-0.5 size-4 shrink-0 text-primary"
-                  />
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-5 grid grid-cols-3 gap-2 border-t border-border pt-4 text-center">
-              <div>
-                <p className="font-heading text-lg font-bold text-foreground">
-                  7
-                </p>
-                <p className="text-[11px] text-muted-foreground">Categories</p>
-              </div>
-              <div>
-                <p className="font-heading text-lg font-bold text-foreground">
-                  100%
-                </p>
-                <p className="text-[11px] text-muted-foreground">
-                  Post-Job Pay
-                </p>
-              </div>
-              <div>
-                <p className="font-heading text-lg font-bold text-foreground">
-                  USD
-                </p>
-                <p className="text-[11px] text-muted-foreground">
-                  Stripe Checkout
-                </p>
-              </div>
-            </div>
-          </div>
+          </figure>
         </div>
       </div>
     </section>

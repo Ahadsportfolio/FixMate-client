@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, Wrench } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import {
   ServiceCard,
   ServiceCardSkeleton,
   type Service,
 } from "@/components/services/service-card";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { getApiBaseUrl } from "@/lib/api-url";
 
 interface FeaturedServicesResponse {
@@ -46,63 +45,58 @@ export async function FeaturedServicesSection() {
   return (
     <section
       aria-labelledby="featured-services-heading"
-      className="fixmate-container space-y-8"
+      className="fixmate-container space-y-7"
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">
-            Featured services
-          </p>
-          <h2
-            id="featured-services-heading"
-            className="fixmate-section-heading mt-2"
-          >
-            Latest verified repair services
+          <h2 id="featured-services-heading" className="fixmate-section-heading">
+            Recently listed repairs
           </h2>
-          <p className="fixmate-section-subtitle max-w-2xl">
-            Browse newly approved listings from local technicians ready for home
-            visits or shop drop-off.
+          <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">
+            The latest services approved by FixMate admins and open for booking.
           </p>
         </div>
         <Link
           href="/services"
-          className={buttonVariants({ variant: "outline" })}
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-primary-hover"
         >
-          View All Services
+          See all services
           <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </div>
 
       {loadError ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-between gap-4 p-8 text-center sm:flex-row sm:text-left">
-            <div>
-              <p className="font-heading text-lg font-semibold text-foreground">
-                Featured services are temporarily unavailable
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Visit the services catalog to search and filter live listings.
-              </p>
-            </div>
-            <Link href="/services" className={buttonVariants()}>
-              Browse Services
-            </Link>
-          </CardContent>
-        </Card>
+        <div className="flex flex-col items-start justify-between gap-4 rounded-[6px] border border-border bg-surface p-6 sm:flex-row sm:items-center">
+          <div>
+            <p className="font-heading text-base font-semibold text-foreground">
+              Couldn&apos;t reach the live listings right now.
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Open the catalog page to retry loading available services.
+            </p>
+          </div>
+          <Link href="/services" className={buttonVariants({ size: "sm" })}>
+            Open catalog
+          </Link>
+        </div>
       ) : services.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center p-10 text-center">
-            <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Wrench aria-hidden="true" className="size-5" />
-            </span>
-            <h3 className="mt-4 font-heading text-lg font-semibold">
-              No featured services yet
+        <div className="flex flex-col items-start justify-between gap-4 rounded-[6px] border border-dashed border-border bg-surface/60 p-8 sm:flex-row sm:items-center">
+          <div>
+            <h3 className="font-heading text-base font-semibold text-foreground">
+              No services published yet
             </h3>
             <p className="mt-1 max-w-md text-sm text-muted-foreground">
-              Approved technician services will appear here automatically.
+              New listings appear here as soon as an admin approves them. Offer
+              a repair skill to be the first on the board.
             </p>
-          </CardContent>
-        </Card>
+          </div>
+          <Link
+            href="/sign-up"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            Join as technician
+          </Link>
+        </div>
       ) : (
         <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {services.map((service) => (
