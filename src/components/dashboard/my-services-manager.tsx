@@ -23,12 +23,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
+import { getImageFileError, uploadImage } from "@/lib/image-upload";
 import { SERVICE_CATEGORIES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
 const SERVICE_MODES = ["Home Visit", "Shop Drop-off"] as const;
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
-const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 interface TechnicianService {
   _id: string;
@@ -81,25 +80,6 @@ const CURRENCY = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
 });
 
-async function uploadImage(file: File): Promise<string> {
-  const formData = new FormData();
-  formData.append("image", file);
-  const res = await fetch("/api/upload", {
-    method: "POST",
-    body: formData,
-    credentials: "include",
-  });
-  const payload = (await res.json().catch(() => null)) as {
-    success?: boolean;
-    data?: { url: string };
-    message?: string;
-  } | null;
-  if (!res.ok || !payload?.success || !payload.data?.url) {
-    throw new Error(payload?.message || "Could not upload image.");
-  }
-  return payload.data.url;
-}
-
 function EditServiceModal({
   service,
   onClose,
@@ -112,6 +92,8 @@ function EditServiceModal({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>(service.image);
   const [formError, setFormError] = useState<string | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
 
   const {
     register,
@@ -143,19 +125,18 @@ function EditServiceModal({
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0] ?? null;
     setFormError(null);
+    setUploadedImageUrl(null);
     if (!file) {
       setSelectedFile(null);
       setPreviewUrl(service.image);
       return;
     }
-    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+    const fileError = getImageFileError(file);
+    if (fileError) {
       event.target.value = "";
-      setFormError("Choose a JPG, PNG, or WebP image.");
-      return;
-    }
-    if (file.size > MAX_IMAGE_SIZE) {
-      event.target.value = "";
-      setFormError("Service images must be 5 MB or smaller.");
+      setSelectedFile(null);
+      setPreviewUrl(service.image);
+      setFormError(fileError);
       return;
     }
     setSelectedFile(file);
@@ -165,7 +146,20 @@ function EditServiceModal({
   async function onSubmit(values: EditServiceValues) {
     setFormError(null);
     try {
-      const image = selectedFile ? await uploadImage(selectedFile) : service.image;
+      let image = service.image;
+      if (selectedFile) {
+        if (uploadedImageUrl) {
+          image = uploadedImageUrl;
+        } else {
+          setUploadingImage(true);
+          try {
+            image = await uploadImage(selectedFile);
+            setUploadedImageUrl(image);
+          } finally {
+            setUploadingImage(false);
+          }
+        }
+      }
       const updated = await apiFetch<TechnicianService>(
         `/api/services/${encodeURIComponent(service._id)}`,
         {
@@ -258,6 +252,20 @@ function EditServiceModal({
             </div>
           </div>
 
+          {uploadingImage ? (
+            <p role="status" className="text-sm text-muted-foreground">
+              Uploading replacement image to ImgBB…
+            </p>
+          ) : uploadedImageUrl && isSubmitting ? (
+            <p role="status" className="text-sm text-primary">
+              Image uploaded. Saving service changes…
+            </p>
+          ) : uploadedImageUrl ? (
+            <p role="status" className="text-sm text-primary">
+              Replacement image uploaded successfully. It will be reused if you retry.
+            </p>
+          ) : null}
+
           <div className="space-y-1.5">
             <Label htmlFor="edit-description">Description</Label>
             <textarea
@@ -331,6 +339,7 @@ function EditServiceModal({
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 onChange={handleFileChange}
+                disabled={isSubmitting}
               />
             </div>
           </div>
@@ -357,7 +366,11 @@ function EditServiceModal({
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-              Save changes
+              {uploadingImage
+                ? "Uploading image..."
+                : isSubmitting
+                  ? "Saving service..."
+                  : "Save changes"}
             </Button>
           </div>
         </form>

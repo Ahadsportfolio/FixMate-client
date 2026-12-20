@@ -18,10 +18,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
 import { authClient, useSession } from "@/lib/auth-client";
+import {
+  ACCEPTED_IMAGE_TYPES,
+  getImageFileError,
+  uploadImage,
+} from "@/lib/image-upload";
 import { normalizeRole, ROLE_LABELS } from "@/lib/routes";
-
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
-const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const profileSchema = z.object({
   name: z
@@ -47,32 +49,6 @@ interface UpdatedProfile extends ProfileValues {
   image: string | null;
 }
 
-interface UploadResponse {
-  success: boolean;
-  data?: { url: string };
-  message?: string;
-}
-
-async function uploadProfileImage(file: File): Promise<string> {
-  const formData = new FormData();
-  formData.append("image", file);
-
-  const response = await fetch("/api/upload", {
-    method: "POST",
-    body: formData,
-    credentials: "include",
-  });
-  const payload = (await response.json().catch(() => null)) as
-    | UploadResponse
-    | null;
-
-  if (!response.ok || !payload?.success || !payload.data?.url) {
-    throw new Error(payload?.message || "Could not upload the profile photo.");
-  }
-
-  return payload.data.url;
-}
-
 export function ProfileForm() {
   const { data: session, isPending } = useSession();
   const user = session?.user;
@@ -90,6 +66,7 @@ export function ProfileForm() {
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
   const [selectedPreview, setSelectedPreview] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -120,18 +97,12 @@ export function ProfileForm() {
       setSelectedPreview(null);
       return;
     }
-    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+    const fileError = getImageFileError(file);
+    if (fileError) {
       event.target.value = "";
       setSelectedImage(null);
       setSelectedPreview(null);
-      setFormError("Choose a JPG, PNG, or WebP image.");
-      return;
-    }
-    if (file.size > MAX_IMAGE_SIZE) {
-      event.target.value = "";
-      setSelectedImage(null);
-      setSelectedPreview(null);
-      setFormError("Profile photos must be 5 MB or smaller.");
+      setFormError(fileError);
       return;
     }
 
@@ -149,8 +120,13 @@ export function ProfileForm() {
     try {
       let image = uploadedImageUrl ?? user.image ?? null;
       if (selectedImage && !uploadedImageUrl) {
-        image = await uploadProfileImage(selectedImage);
-        setUploadedImageUrl(image);
+        setUploadingImage(true);
+        try {
+          image = await uploadImage(selectedImage);
+          setUploadedImageUrl(image);
+        } finally {
+          setUploadingImage(false);
+        }
       }
 
       const savedProfile = await apiFetch<UpdatedProfile>("/api/users/profile", {
@@ -167,6 +143,10 @@ export function ProfileForm() {
       setSelectedImage(null);
       setSelectedPreview(savedProfile.image);
       setUploadedImageUrl(null);
+      const fileInput = document.getElementById(
+        "profile-image"
+      ) as HTMLInputElement | null;
+      if (fileInput) fileInput.value = "";
 
       const refreshedSession = await authClient.getSession();
       if (refreshedSession.error) {
@@ -243,12 +223,23 @@ export function ProfileForm() {
                 type="file"
                 accept={ACCEPTED_IMAGE_TYPES.join(",")}
                 onChange={handleImageChange}
+                disabled={isSubmitting}
                 aria-describedby="profile-image-help"
                 className="h-auto cursor-pointer py-2 file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-primary/10 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-primary"
               />
               <p id="profile-image-help" className="text-xs text-muted-foreground">
                 JPG, PNG, or WebP. Maximum file size: 5 MB.
               </p>
+              {uploadingImage && (
+                <p role="status" className="text-sm text-muted-foreground">
+                  Uploading profile photo to ImgBB…
+                </p>
+              )}
+              {uploadedImageUrl && !uploadingImage && (
+                <p role="status" className="text-sm text-primary">
+                  Profile photo uploaded successfully.
+                </p>
+              )}
             </div>
           </div>
 
@@ -351,7 +342,7 @@ export function ProfileForm() {
               {isSubmitting ? (
                 <>
                   <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-                  Saving profile...
+                  {uploadingImage ? "Uploading photo..." : "Saving profile..."}
                 </>
               ) : (
                 <>

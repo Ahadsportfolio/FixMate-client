@@ -18,6 +18,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
+import {
+  getImageFileError,
+  uploadImage,
+} from "@/lib/image-upload";
 
 const SERVICE_CATEGORIES = [
   "Smartphone",
@@ -30,8 +34,6 @@ const SERVICE_CATEGORIES = [
 ] as const;
 
 const SERVICE_MODES = ["Home Visit", "Shop Drop-off"] as const;
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
-const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const addServiceSchema = z.object({
   title: z
@@ -63,37 +65,12 @@ const addServiceSchema = z.object({
 
 type AddServiceValues = z.infer<typeof addServiceSchema>;
 
-interface UploadResponse {
-  success: boolean;
-  data?: { url: string };
-  message?: string;
-}
-
-async function uploadServiceImage(file: File): Promise<string> {
-  const formData = new FormData();
-  formData.append("image", file);
-
-  const response = await fetch("/api/upload", {
-    method: "POST",
-    body: formData,
-    credentials: "include",
-  });
-  const payload = (await response.json().catch(() => null)) as
-    | UploadResponse
-    | null;
-
-  if (!response.ok || !payload?.success || !payload.data?.url) {
-    throw new Error(payload?.message || "Could not upload the service image.");
-  }
-
-  return payload.data.url;
-}
-
 export function AddServiceForm() {
   const { data: session, isPending } = useSession();
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   const {
@@ -127,24 +104,19 @@ export function AddServiceForm() {
   function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0] ?? null;
     setFormError(null);
+    setUploadedImageUrl(null);
 
     if (!file) {
       setSelectedImage(null);
       setPreviewUrl(null);
       return;
     }
-    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+    const fileError = getImageFileError(file);
+    if (fileError) {
       event.target.value = "";
       setSelectedImage(null);
       setPreviewUrl(null);
-      setFormError("Choose a JPG, PNG, or WebP image.");
-      return;
-    }
-    if (file.size > MAX_IMAGE_SIZE) {
-      event.target.value = "";
-      setSelectedImage(null);
-      setPreviewUrl(null);
-      setFormError("Service images must be 5 MB or smaller.");
+      setFormError(fileError);
       return;
     }
 
@@ -163,9 +135,17 @@ export function AddServiceForm() {
     }
 
     setFormError(null);
-    setUploading(true);
     try {
-      const image = await uploadServiceImage(selectedImage);
+      let image = uploadedImageUrl;
+      if (!image) {
+        setUploadingImage(true);
+        try {
+          image = await uploadImage(selectedImage);
+          setUploadedImageUrl(image);
+        } finally {
+          setUploadingImage(false);
+        }
+      }
       await apiFetch("/api/services", {
         method: "POST",
         body: { ...values, image },
@@ -175,6 +155,7 @@ export function AddServiceForm() {
       reset();
       setSelectedImage(null);
       setPreviewUrl(null);
+      setUploadedImageUrl(null);
       const fileInput = document.getElementById(
         "service-image"
       ) as HTMLInputElement | null;
@@ -187,7 +168,7 @@ export function AddServiceForm() {
       setFormError(message);
       toast.error(message);
     } finally {
-      setUploading(false);
+      setUploadingImage(false);
     }
   }
 
@@ -216,7 +197,7 @@ export function AddServiceForm() {
     );
   }
 
-  const busy = isSubmitting || uploading;
+  const busy = isSubmitting || uploadingImage;
 
   return (
     <Card>
@@ -412,8 +393,20 @@ export function AddServiceForm() {
               type="file"
               accept="image/jpeg,image/png,image/webp"
               onChange={handleImageChange}
+              disabled={busy}
               className={previewUrl ? "file:mr-3" : "sr-only"}
             />
+            {uploadingImage && (
+              <p role="status" className="text-sm text-muted-foreground">
+                Uploading image to ImgBB…
+              </p>
+            )}
+            {uploadedImageUrl && !uploadingImage && (
+              <p role="status" className="text-sm text-primary">
+                Image uploaded successfully
+                {isSubmitting ? "; saving service…" : ". It will be reused if you retry."}
+              </p>
+            )}
           </div>
 
           <div className="flex justify-end border-t border-border pt-5">
@@ -423,10 +416,10 @@ export function AddServiceForm() {
               ) : (
                 <Upload aria-hidden="true" className="size-4" />
               )}
-              {uploading
-                ? "Uploading..."
+              {uploadingImage
+                ? "Uploading image..."
                 : isSubmitting
-                  ? "Saving..."
+                ? "Saving service..."
                   : "Submit for approval"}
             </Button>
           </div>
