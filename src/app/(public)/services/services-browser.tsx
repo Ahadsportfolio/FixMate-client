@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Search,
   SearchX,
-  SlidersHorizontal,
   X,
 } from "lucide-react";
 import { ApiClientError, apiFetchRaw } from "@/lib/api";
@@ -248,19 +247,17 @@ function ServicesBrowserContent({
   };
 
   return (
-    <div className="space-y-7">
-      <div className="rounded-[12px] border border-border bg-card p-4 shadow-xs sm:p-5">
-        <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-foreground">
-          <SlidersHorizontal aria-hidden="true" className="size-4 text-primary" />
-          Search and filter
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(240px,1.5fr)_repeat(3,minmax(150px,1fr))]">
+    <div className="space-y-6">
+      <div className="rounded-[6px] border border-border bg-surface p-4">
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-[minmax(240px,1.6fr)_repeat(3,minmax(150px,1fr))]">
           <div className="space-y-1.5">
-            <Label htmlFor="service-search">Search services</Label>
+            <Label htmlFor="service-search" className="text-xs text-muted-foreground">
+              Search
+            </Label>
             <div className="relative">
               <Search
                 aria-hidden="true"
-                className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
               />
               <Input
                 id="service-search"
@@ -274,12 +271,14 @@ function ServicesBrowserContent({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="service-category">Category</Label>
+            <Label htmlFor="service-category" className="text-xs text-muted-foreground">
+              Category
+            </Label>
             <select
               id="service-category"
               value={categoryValue}
               onChange={(event) => updateFilter("category", event.target.value)}
-              className="h-10 w-full rounded-[10px] border border-input bg-white px-3 text-sm text-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/20"
+              className="h-10 w-full rounded-[6px] border border-input bg-card px-3 text-sm text-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/20"
             >
               <option value="all">All categories</option>
               {SERVICE_CATEGORIES.map((category) => (
@@ -291,12 +290,14 @@ function ServicesBrowserContent({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="service-mode">Service mode</Label>
+            <Label htmlFor="service-mode" className="text-xs text-muted-foreground">
+              Service mode
+            </Label>
             <select
               id="service-mode"
               value={modeValue}
               onChange={(event) => updateFilter("mode", event.target.value)}
-              className="h-10 w-full rounded-[10px] border border-input bg-white px-3 text-sm text-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/20"
+              className="h-10 w-full rounded-[6px] border border-input bg-card px-3 text-sm text-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/20"
             >
               <option value="all">All service modes</option>
               {SERVICE_MODES.map((mode) => (
@@ -308,12 +309,14 @@ function ServicesBrowserContent({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="service-sort">Sort by</Label>
+            <Label htmlFor="service-sort" className="text-xs text-muted-foreground">
+              Sort by
+            </Label>
             <select
               id="service-sort"
               value={sortValue}
               onChange={(event) => updateFilter("sort", event.target.value)}
-              className="h-10 w-full rounded-[10px] border border-input bg-white px-3 text-sm text-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/20"
+              className="h-10 w-full rounded-[6px] border border-input bg-card px-3 text-sm text-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/20"
             >
               <option value="newest">Newest</option>
               <option value="price_asc">Price: Low to High</option>
@@ -324,10 +327,10 @@ function ServicesBrowserContent({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p aria-live="polite" className="text-sm text-muted-foreground">
+        <p aria-live="polite" className="font-mono text-xs text-muted-foreground">
           {loading
-            ? "Loading available services..."
-            : `${total} ${total === 1 ? "service" : "services"} available`}
+            ? "Loading listings..."
+            : `${total} ${total === 1 ? "service" : "services"} found`}
         </p>
         {hasFilters && (loading || error || services.length > 0) && (
           <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>
@@ -339,19 +342,24 @@ function ServicesBrowserContent({
       {error ? (
         <div
           role="alert"
-          className="rounded-[12px] border border-destructive/25 bg-destructive/5 p-6 text-center"
+          className="flex flex-col items-start justify-between gap-4 rounded-[6px] border border-destructive/30 bg-destructive/5 p-6 sm:flex-row sm:items-center"
         >
-          <AlertCircle
-            aria-hidden="true"
-            className="mx-auto size-8 text-destructive"
-          />
-          <h2 className="mt-3 font-heading text-lg font-semibold">
-            We couldn&apos;t load services
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">{error}</p>
+          <div className="flex items-start gap-3">
+            <AlertCircle
+              aria-hidden="true"
+              className="mt-0.5 size-5 shrink-0 text-destructive"
+            />
+            <div>
+              <h2 className="font-heading text-base font-semibold text-foreground">
+                Could not load services
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">{error}</p>
+            </div>
+          </div>
           <Button
             type="button"
-            className="mt-4"
+            variant="outline"
+            size="sm"
             onClick={() => setRetryCount((count) => count + 1)}
           >
             Try again
@@ -362,72 +370,70 @@ function ServicesBrowserContent({
       ) : services.length === 0 ? (
         <section
           aria-labelledby="empty-services-heading"
-          className="relative isolate overflow-hidden rounded-[16px] border border-primary/15 bg-gradient-to-br from-primary/[0.04] via-card to-amber-50/70 px-4 py-10 text-center shadow-xs sm:px-8 sm:py-14"
+          className="rounded-[6px] border border-dashed border-border bg-surface/50 px-5 py-10 sm:px-8 sm:py-12"
         >
-          <div
-            aria-hidden="true"
-            className="absolute -right-12 -top-16 -z-10 size-44 rounded-full bg-amber-400/10 blur-2xl"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute -bottom-20 -left-10 -z-10 size-44 rounded-full bg-primary/10 blur-2xl"
-          />
-          <div className="mx-auto flex size-14 items-center justify-center rounded-[16px] border border-primary/10 bg-white text-primary shadow-sm">
-            <SearchX aria-hidden="true" className="size-6" />
-          </div>
-          <p className="mt-5 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-            FixMate service search
-          </p>
-          <h2
-            id="empty-services-heading"
-            className="mt-2 font-heading text-xl font-bold sm:text-2xl"
-          >
-            {hasFilters ? "No services match these filters" : "No services available yet"}
-          </h2>
-          <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
-            {query
-              ? `We couldn't find a service for "${query}". Try a broader search or remove a filter.`
-              : hasFilters
-                ? "There aren't any services for this combination yet. Remove a filter or clear them all to see more options."
-                : "Verified repair services will appear here as local technicians join FixMate. Check back soon."}
-          </p>
-
-          {activeFilters.length > 0 && (
-            <div
-              role="group"
-              aria-label="Active filters"
-              className="mx-auto mt-5 flex max-w-2xl flex-wrap justify-center gap-2"
-            >
-              {activeFilters.map(({ key, label }) => (
-                <button
-                  key={key}
-                  type="button"
-                  aria-label={`Remove ${label} filter`}
-                  onClick={() =>
-                    key === "page" ? changePage(1) : updateFilter(key, "")
-                  }
-                  className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-white/90 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/30 hover:bg-primary/5"
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex items-start gap-4">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-[6px] border border-border bg-card text-primary">
+                <SearchX aria-hidden="true" className="size-5" />
+              </span>
+              <div>
+                <h2
+                  id="empty-services-heading"
+                  className="font-heading text-lg font-semibold text-foreground sm:text-xl"
                 >
-                  <span className="truncate">{label}</span>
-                  <X aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
-                </button>
-              ))}
-            </div>
-          )}
+                  {hasFilters
+                    ? "No services match those filters"
+                    : "No services listed yet"}
+                </h2>
+                <p className="mt-1 max-w-lg text-sm leading-relaxed text-muted-foreground">
+                  {query
+                    ? `No approved listing matched "${query}". Try a shorter keyword or remove a filter below.`
+                    : hasFilters
+                      ? "Try widening the category or service mode, or clear everything to see all live listings."
+                      : "Approved repair listings will show up here as soon as technicians publish them."}
+                </p>
 
-          <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            {hasFilters ? (
-              <Button type="button" onClick={clearFilters}>
-                Clear all filters
-              </Button>
-            ) : (
-              <Button type="button" onClick={() => router.push("/about")}>
-                See how FixMate works
-              </Button>
-            )}
-            <p className="text-xs text-muted-foreground">
-              You can also adjust your search above.
-            </p>
+                {activeFilters.length > 0 && (
+                  <div
+                    role="group"
+                    aria-label="Active filters"
+                    className="mt-4 flex flex-wrap gap-2"
+                  >
+                    {activeFilters.map(({ key, label }) => (
+                      <button
+                        key={key}
+                        type="button"
+                        aria-label={`Remove ${label} filter`}
+                        onClick={() =>
+                          key === "page" ? changePage(1) : updateFilter(key, "")
+                        }
+                        className="inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary/40"
+                      >
+                        <span className="truncate">{label}</span>
+                        <X aria-hidden="true" className="size-3 shrink-0 text-muted-foreground" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="shrink-0">
+              {hasFilters ? (
+                <Button type="button" onClick={clearFilters}>
+                  Clear all filters
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => router.push("/about")}
+                >
+                  How FixMate works
+                </Button>
+              )}
+            </div>
           </div>
         </section>
       ) : (
@@ -441,7 +447,7 @@ function ServicesBrowserContent({
           {totalPages > 1 && (
             <nav
               aria-label="Service pages"
-              className="flex items-center justify-center gap-3"
+              className="flex items-center justify-between border-t border-border pt-5"
             >
               <Button
                 type="button"
@@ -453,7 +459,7 @@ function ServicesBrowserContent({
                 <ChevronLeft aria-hidden="true" />
                 Previous
               </Button>
-              <span className="text-sm text-muted-foreground">
+              <span className="font-mono text-xs text-muted-foreground">
                 Page {currentPage} of {totalPages}
               </span>
               <Button

@@ -15,6 +15,11 @@ import { toast } from "sonner";
 import { ConfirmModal } from "@/components/shared/confirm-modal";
 import { EmptyState, PageHeader } from "@/components/shared/dashboard-primitives";
 import { DataTable, TableSkeleton } from "@/components/shared/data-table";
+import {
+  JobTimelineButton,
+  JobTimelineModal,
+  type StatusHistoryEntry,
+} from "@/components/shared/job-timeline";
 import { PaymentBadge, StatusBadge } from "@/components/shared/status-badges";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -37,6 +42,8 @@ interface TechnicianBooking {
   status: string;
   paymentStatus: string;
   createdAt: string;
+  updatedAt?: string;
+  statusHistory?: StatusHistoryEntry[];
 }
 
 const FILTER_TABS = [
@@ -169,6 +176,8 @@ export function TechnicianRequestsManager() {
   const [rejectTarget, setRejectTarget] = useState<TechnicianBooking | null>(null);
   const [completeTarget, setCompleteTarget] =
     useState<TechnicianBooking | null>(null);
+  const [timelineTarget, setTimelineTarget] =
+    useState<TechnicianBooking | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -243,9 +252,14 @@ export function TechnicianRequestsManager() {
 
   function renderActions(booking: TechnicianBooking) {
     const isBusy = busyId === booking._id;
+    const timelineBtn = (
+      <JobTimelineButton onClick={() => setTimelineTarget(booking)} />
+    );
+
     if (booking.status === "requested") {
       return (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {timelineBtn}
           <Button
             type="button"
             size="sm"
@@ -274,37 +288,44 @@ export function TechnicianRequestsManager() {
     }
     if (booking.status === "accepted") {
       return (
-        <Button
-          type="button"
-          size="sm"
-          disabled={isBusy}
-          onClick={() => updateBookingStatus(booking._id, "in-progress")}
-        >
-          {isBusy ? (
-            <Loader2 className="size-3.5 animate-spin" />
-          ) : (
-            <Play className="size-3.5" />
-          )}
-          Start Work
-        </Button>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {timelineBtn}
+          <Button
+            type="button"
+            size="sm"
+            disabled={isBusy}
+            onClick={() => updateBookingStatus(booking._id, "in-progress")}
+          >
+            {isBusy ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : (
+              <Play className="size-3.5" />
+            )}
+            Start Work
+          </Button>
+        </div>
       );
     }
     if (booking.status === "in-progress") {
       return (
-        <Button
-          type="button"
-          size="sm"
-          disabled={isBusy}
-          onClick={() => setCompleteTarget(booking)}
-        >
-          <Check className="size-3.5" />
-          Mark Completed
-        </Button>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {timelineBtn}
+          <Button
+            type="button"
+            size="sm"
+            disabled={isBusy}
+            onClick={() => setCompleteTarget(booking)}
+          >
+            <Check className="size-3.5" />
+            Mark Completed
+          </Button>
+        </div>
       );
     }
     if (booking.status === "completed") {
       return (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {timelineBtn}
           <PaymentBadge status={booking.paymentStatus} />
           <span className="font-heading text-xs font-bold">
             {CURRENCY.format(booking.finalAmount)}
@@ -312,7 +333,7 @@ export function TechnicianRequestsManager() {
         </div>
       );
     }
-    return <span className="text-xs text-muted-foreground">No actions</span>;
+    return timelineBtn;
   }
 
   return (
@@ -489,6 +510,11 @@ export function TechnicianRequestsManager() {
           }
         />
       )}
+
+      <JobTimelineModal
+        booking={timelineTarget}
+        onClose={() => setTimelineTarget(null)}
+      />
     </main>
   );
 }
