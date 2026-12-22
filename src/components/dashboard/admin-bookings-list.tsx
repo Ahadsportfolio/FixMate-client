@@ -4,6 +4,11 @@ import { useEffect, useState } from "react";
 import { ClipboardList } from "lucide-react";
 import { EmptyState, PageHeader } from "@/components/shared/dashboard-primitives";
 import { DataTable, TableSkeleton } from "@/components/shared/data-table";
+import {
+  JobTimelineButton,
+  JobTimelineModal,
+  type StatusHistoryEntry,
+} from "@/components/shared/job-timeline";
 import { PaymentBadge, StatusBadge } from "@/components/shared/status-badges";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -22,6 +27,10 @@ interface AdminBooking {
   finalAmount: number;
   status: string;
   paymentStatus: string;
+  createdAt?: string;
+  updatedAt?: string;
+  paidAt?: string;
+  statusHistory?: StatusHistoryEntry[];
 }
 
 const STATUS_TABS = [
@@ -56,6 +65,7 @@ export function AdminBookingsList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retryKey, setRetryKey] = useState(0);
+  const [timelineTarget, setTimelineTarget] = useState<AdminBooking | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -232,6 +242,13 @@ export function AdminBookingsList() {
                 </span>
               ),
             },
+            {
+              key: "timeline",
+              header: "Timeline",
+              render: (b) => (
+                <JobTimelineButton onClick={() => setTimelineTarget(b)} />
+              ),
+            },
           ]}
           renderMobileCard={(b) => (
             <div className="space-y-2.5">
@@ -248,14 +265,22 @@ export function AdminBookingsList() {
                 <p>Technician: {b.technicianName}</p>
                 <p>Date: {formatDate(b.preferredDate)}</p>
               </div>
-              <div className="flex flex-wrap gap-1.5 border-t border-border pt-2.5">
-                <StatusBadge status={b.status} />
-                <PaymentBadge status={b.paymentStatus} />
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5">
+                <div className="flex flex-wrap gap-1.5">
+                  <StatusBadge status={b.status} />
+                  <PaymentBadge status={b.paymentStatus} />
+                </div>
+                <JobTimelineButton onClick={() => setTimelineTarget(b)} />
               </div>
             </div>
           )}
         />
       )}
+
+      <JobTimelineModal
+        booking={timelineTarget}
+        onClose={() => setTimelineTarget(null)}
+      />
     </main>
   );
 }

@@ -1,11 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ClipboardList, CreditCard, Loader2, Wrench, XCircle } from "lucide-react";
+import {
+  ClipboardList,
+  CreditCard,
+  History,
+  Loader2,
+  Wrench,
+  XCircle,
+} from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmModal } from "@/components/shared/confirm-modal";
 import { EmptyState, PageHeader } from "@/components/shared/dashboard-primitives";
 import { DataTable, TableSkeleton } from "@/components/shared/data-table";
+import {
+  JobTimelineButton,
+  JobTimelineModal,
+  type StatusHistoryEntry,
+} from "@/components/shared/job-timeline";
 import { PaymentBadge, StatusBadge } from "@/components/shared/status-badges";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -23,6 +35,8 @@ interface CustomerBooking {
   status: string;
   paymentStatus: string;
   createdAt: string;
+  updatedAt?: string;
+  statusHistory?: StatusHistoryEntry[];
 }
 
 const CURRENCY = new Intl.NumberFormat("en-US", {
@@ -47,6 +61,7 @@ export function CustomerBookingsManager() {
   const [error, setError] = useState<string | null>(null);
   const [retryKey, setRetryKey] = useState(0);
   const [cancelTarget, setCancelTarget] = useState<CustomerBooking | null>(null);
+  const [timelineTarget, setTimelineTarget] = useState<CustomerBooking | null>(null);
   const [cancelling, setCancelling] = useState(false);
   const [payingId, setPayingId] = useState<string | null>(null);
 
@@ -124,42 +139,57 @@ export function CustomerBookingsManager() {
   }
 
   function renderAction(booking: CustomerBooking) {
+    const timelineBtn = (
+      <JobTimelineButton onClick={() => setTimelineTarget(booking)} />
+    );
+
     if (booking.status === "requested") {
       return (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
-          onClick={() => setCancelTarget(booking)}
-        >
-          <XCircle className="size-3.5" />
-          Cancel
-        </Button>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {timelineBtn}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+            onClick={() => setCancelTarget(booking)}
+          >
+            <XCircle className="size-3.5" />
+            Cancel
+          </Button>
+        </div>
       );
     }
     if (booking.status === "completed" && booking.paymentStatus === "unpaid") {
       const isPaying = payingId === booking._id;
       return (
-        <Button
-          type="button"
-          size="sm"
-          disabled={isPaying}
-          onClick={() => void handlePayNow(booking)}
-        >
-          {isPaying ? (
-            <Loader2 className="size-3.5 animate-spin" />
-          ) : (
-            <CreditCard className="size-3.5" />
-          )}
-          {isPaying ? "Redirecting..." : "Pay Now"}
-        </Button>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {timelineBtn}
+          <Button
+            type="button"
+            size="sm"
+            disabled={isPaying}
+            onClick={() => void handlePayNow(booking)}
+          >
+            {isPaying ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : (
+              <CreditCard className="size-3.5" />
+            )}
+            {isPaying ? "Redirecting..." : "Pay Now"}
+          </Button>
+        </div>
       );
     }
     if (booking.paymentStatus === "paid") {
-      return <PaymentBadge status="paid" />;
+      return (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {timelineBtn}
+          <PaymentBadge status="paid" />
+        </div>
+      );
     }
-    return <span className="text-xs text-muted-foreground">No action</span>;
+    return timelineBtn;
   }
 
   return (
@@ -268,7 +298,20 @@ export function CustomerBookingsManager() {
             {
               key: "action",
               header: "Action",
-              render: renderAction,
+              render: (b) => (
+                <div className="flex flex-wrap items-center gap-2">
+                  {renderAction(b)}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setTimelineTarget(b)}
+                  >
+                    <History className="size-3.5" />
+                    Timeline
+                  </Button>
+                </div>
+              ),
             },
           ]}
           renderMobileCard={(b) => (
@@ -309,7 +352,18 @@ export function CustomerBookingsManager() {
                   )}
                 </span>
               </div>
-              <div className="flex justify-end">{renderAction(b)}</div>
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                {renderAction(b)}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setTimelineTarget(b)}
+                >
+                  <History className="size-3.5" />
+                  Timeline
+                </Button>
+              </div>
             </div>
           )}
         />
@@ -323,6 +377,11 @@ export function CustomerBookingsManager() {
         loading={cancelling}
         onConfirm={confirmCancel}
         onClose={() => setCancelTarget(null)}
+      />
+
+      <JobTimelineModal
+        booking={timelineTarget}
+        onClose={() => setTimelineTarget(null)}
       />
     </main>
   );
