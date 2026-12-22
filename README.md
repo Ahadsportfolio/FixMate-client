@@ -4,12 +4,20 @@
 **Purpose:** Next.js (App Router, TypeScript) web application where customers discover approved repair services, submit repair requests, track job status, and pay via Stripe after completion, while technicians manage listings/requests and admins moderate the platform.  
 **Live URL:** https://fixmate-client-mu-dusky.vercel.app/
 
-## Demo Credentials
-- **Admin:** `admin@fixmate-demo.com` / `Admin@123`
-- **Technician 1:** `rahim.tech@fixmate-demo.com` / `Tech@1234`
-- **Technician 2:** `sumaiya.tech@fixmate-demo.com` / `Tech@1234`
-- **Customer 1:** `customer@fixmate-demo.com` / `Customer@123`
-- **Customer 2:** `nadia.customer@fixmate-demo.com` / `Customer@123`
+## Submission Details
+- **Admin Email:** `admin@fixmate-demo.com`
+- **Admin Password:** `Admin@123`
+- **Technician Email:** `rahim.tech@fixmate-demo.com`
+- **Technician Password:** `Tech@1234`
+- **Customer Email:** `customer@fixmate-demo.com`
+- **Customer Password:** `Customer@123`
+- **Live Site Link:** https://fixmate-client-mu-dusky.vercel.app/
+- **GitHub Repository (Server):** https://github.com/Ahadsportfolio/FitMate-server
+- **GitHub Repository (Client):** https://github.com/Ahadsportfolio/FixMate-client
+
+These demo logins were verified against the `fixmate` database. The live site
+responds, but hosted sign-in still depends on the Vercel projects using the
+matching database environment configuration.
 
 ## Key Features
 - **Public Marketplace:** Hero with service search, 6 latest featured services, How It Works, 7 appliance/device categories, About page, and URL-driven `/services` search/filter/sort/pagination.
